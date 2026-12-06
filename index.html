@@ -6,11 +6,19 @@
   <title>Lanche Bem | Lanchonete e Pizzaria em Parelhas/RN</title>
   <meta name="description" content="Lanchonete e Pizzaria Lanche Bem, no Centro de Parelhas/RN. Pizzas, sanduíches, tapiocas, cuscuz recheado, sucos e vitaminas. Todos os dias, das 17h às 22h. Peça pelo WhatsApp.">
   <meta name="theme-color" content="#0B0B0B">
-  <link rel="icon" type="image/png" href="assets/img/logo-designverse.png">
+  <link rel="canonical" href="https://macedev-br.github.io/lanchebem/">
+  <link rel="icon" type="image/png" href="assets/img/pizza-avatar.png">
+  <link rel="apple-touch-icon" href="assets/img/pizza-avatar.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://macedev-br.github.io/lanchebem/">
+  <meta property="og:title" content="Lanchonete e Pizzaria Lanche Bem">
+  <meta property="og:description" content="Centro de Parelhas/RN. Todos os dias, das 17h às 22h. Peça pelo WhatsApp.">
+  <meta property="og:image" content="https://macedev-br.github.io/lanchebem/assets/img/pizza-avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=5">
   <!-- Sem "defer" de propósito: o arquivo é pequeno e marca a página antes da primeira pintura, para o hero não mudar de altura depois de aparecer. -->
   <script src="main.js"></script>
 </head>
@@ -30,7 +38,7 @@
         <li><a href="#onde-fica">Onde fica</a></li>
       </ul>
     </nav>
-    <a class="botao botao--amarelo topo__pedido" href="https://wa.me/5584999642076">Pedir <span class="extra">pelo WhatsApp</span></a>
+    <a class="botao botao--amarelo topo__pedido" href="https://wa.me/5584999642076"><span>Pedir <span class="extra">pelo WhatsApp</span></span></a>
   </header>
 
   <main id="conteudo">
@@ -75,7 +83,7 @@
       <div class="largura sobre__grade">
         <div>
           <h2 id="titulo-sobre">Uma lanchonete de família em Parelhas</h2>
-          <p>A Lanche Bem é um negócio de família, de bairro, com comida caseira. Fica no Centro de Parelhas e abre todos os dias, das 17h às 22h.</p>
+          <p>A Lanche Bem é um negócio de família, com comida caseira. Fica no Centro de Parelhas e abre todos os dias, das 17h às 22h.</p>
           <p>No cardápio tem pizza, sanduíche, tapioca, cuscuz recheado, crepioca, suco, vitamina e café coado. Você pede pelo WhatsApp e escolhe entrega ou retirada.</p>
           <p>Acompanhe a Lanche Bem no Instagram: <a href="https://www.instagram.com/lanchebem._/">@lanchebem._</a></p>
         </div>
@@ -86,7 +94,7 @@
     <section class="secao cardapio" id="cardapio" aria-labelledby="titulo-cardapio">
       <div class="largura">
         <h2 id="titulo-cardapio">Cardápio</h2>
-        <p class="cardapio__intro">Valores em reais. Taxa de entrega: R$&nbsp;3,00.</p>
+        <p class="cardapio__intro">Valores em reais. Entrega com taxa de R$&nbsp;3,00 ou retirada na loja.</p>
 
         <div class="cardapio__grade">
           <nav class="categorias" aria-label="Categorias do cardápio">
@@ -105,57 +113,57 @@
 
             <section class="categoria" id="pizzas-tradicionais">
               <h3 id="t-pizzas-tradicionais">Pizzas tradicionais</h3>
-              <table class="tabela" aria-labelledby="t-pizzas-tradicionais">
-                <thead>
-                  <tr>
-                    <th scope="col">Sabor</th>
-                    <th scope="col">P</th>
-                    <th scope="col">M</th>
-                    <th scope="col">G</th>
+              <table class="tabela tabela--tamanhos" role="table" aria-labelledby="t-pizzas-tradicionais">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th scope="col" role="columnheader">Sabor</th>
+                    <th scope="col" role="columnheader">P</th>
+                    <th scope="col" role="columnheader">M</th>
+                    <th scope="col" role="columnheader">G</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row"><span class="item">Mista</span> <span class="desc">Presunto, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td>R$&nbsp;22</td>
-                    <td>R$&nbsp;28</td>
-                    <td>R$&nbsp;34</td>
+                <tbody role="rowgroup">
+                  <tr role="row">
+                    <th scope="row" role="rowheader"><span class="item">Mista</span> <span class="desc">Presunto, milho, orégano, mussarela, azeitona e tomate</span></th>
+                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;22</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;28</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;34</td>
                   </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Calabresa</span> <span class="desc">Calabresa, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td>R$&nbsp;22</td>
-                    <td>R$&nbsp;28</td>
-                    <td>R$&nbsp;34</td>
+                  <tr role="row">
+                    <th scope="row" role="rowheader"><span class="item">Calabresa</span> <span class="desc">Calabresa, milho, orégano, mussarela, azeitona e tomate</span></th>
+                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;22</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;28</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;34</td>
                   </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Frango</span> <span class="desc">Frango, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td>R$&nbsp;22</td>
-                    <td>R$&nbsp;28</td>
-                    <td>R$&nbsp;34</td>
+                  <tr role="row">
+                    <th scope="row" role="rowheader"><span class="item">Frango</span> <span class="desc">Frango, milho, orégano, mussarela, azeitona e tomate</span></th>
+                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;22</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;28</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;34</td>
                   </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Portuguesa</span> <span class="desc">Presunto, ovo, cebola, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td>R$&nbsp;22</td>
-                    <td>R$&nbsp;28</td>
-                    <td>R$&nbsp;34</td>
+                  <tr role="row">
+                    <th scope="row" role="rowheader"><span class="item">Portuguesa</span> <span class="desc">Presunto, ovo, cebola, milho, orégano, mussarela, azeitona e tomate</span></th>
+                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;22</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;28</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;34</td>
                   </tr>
-                  <tr>
-                    <th scope="row"><span class="item">4 queijos</span> <span class="desc">Mussarela, parmesão, cheddar, milho, orégano, azeitona e tomate</span></th>
-                    <td>R$&nbsp;22</td>
-                    <td>R$&nbsp;28</td>
-                    <td>R$&nbsp;34</td>
+                  <tr role="row">
+                    <th scope="row" role="rowheader"><span class="item">4 queijos</span> <span class="desc">Mussarela, parmesão, cheddar, milho, orégano, azeitona e tomate</span></th>
+                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;22</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;28</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;34</td>
                   </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Bacon</span> <span class="desc">Bacon, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td>R$&nbsp;30</td>
-                    <td>R$&nbsp;35</td>
-                    <td>R$&nbsp;40</td>
+                  <tr role="row">
+                    <th scope="row" role="rowheader"><span class="item">Bacon</span> <span class="desc">Bacon, milho, orégano, mussarela, azeitona e tomate</span></th>
+                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;30</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;35</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;40</td>
                   </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Carne</span> <span class="desc">Carne de sol assada, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td>R$&nbsp;30</td>
-                    <td>R$&nbsp;35</td>
-                    <td>R$&nbsp;40</td>
+                  <tr role="row">
+                    <th scope="row" role="rowheader"><span class="item">Carne</span> <span class="desc">Carne de sol assada, milho, orégano, mussarela, azeitona e tomate</span></th>
+                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;30</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;35</td>
+                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;40</td>
                   </tr>
                 </tbody>
               </table>
@@ -163,7 +171,15 @@
 
             <section class="categoria" id="pizzas-promocionais">
               <h3 id="t-pizzas-promocionais">Pizzas promocionais</h3>
-              <table class="tabela" aria-labelledby="t-pizzas-promocionais">
+              <div class="promo">
+                <p class="promo__oferta">
+                  <span class="promo__nome">Pizza grande (G)</span>
+                  <span class="promo__preco"><span class="promo__por">por</span> R$&nbsp;28</span>
+                </p>
+                <p class="promo__sabores">Frango 3 queijos, presunto ou calabresa.</p>
+                <p class="promo__aviso">Não acompanha mussarela e azeitona.</p>
+              </div>
+              <table class="tabela tabela--simples" aria-label="Mini pizza e fatia">
                 <thead>
                   <tr>
                     <th scope="col">Item</th>
@@ -172,17 +188,13 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <th scope="row"><span class="item">Pizza promocional, tamanho G</span> <span class="desc">Frango 3 queijos, presunto ou calabresa. Não acompanha mussarela e azeitona.</span></th>
-                    <td>R$&nbsp;28 cada</td>
-                  </tr>
-                  <tr>
                     <th scope="row"><span class="item">Mini pizza</span></th>
                     <td>R$&nbsp;5</td>
                   </tr>
-                  <!-- PENDENTE: valor da fatia ainda não confirmado (seção 6 do contexto). -->
+                  <!-- PENDENTE: valor da fatia. -->
                   <tr>
                     <th scope="row"><span class="item">Fatia de pizza</span></th>
-                    <td class="pendente">Consultar valor no pedido</td>
+                    <td class="pendente">Consultar</td>
                   </tr>
                 </tbody>
               </table>
@@ -190,7 +202,7 @@
 
             <section class="categoria" id="bordas">
               <h3 id="t-bordas">Bordas</h3>
-              <table class="tabela" aria-labelledby="t-bordas">
+              <table class="tabela tabela--simples" aria-labelledby="t-bordas">
                 <thead>
                   <tr>
                     <th scope="col">Borda</th>
@@ -220,7 +232,7 @@
 
             <section class="categoria" id="sanduiches">
               <h3 id="t-sanduiches">Sanduíches</h3>
-              <table class="tabela" aria-labelledby="t-sanduiches">
+              <table class="tabela tabela--simples" aria-labelledby="t-sanduiches">
                 <thead>
                   <tr>
                     <th scope="col">Sanduíche</th>
@@ -290,8 +302,8 @@
             </section>
 
             <section class="categoria" id="tapiocas-cuscuz-cafe">
-              <h3 id="t-tapiocas-cuscuz-cafe">Tapiocas, cuscuz e café da manhã</h3>
-              <table class="tabela" aria-labelledby="t-tapiocas-cuscuz-cafe">
+              <h3 id="t-tapiocas-cuscuz-cafe">Tapiocas, cuscuz e café</h3>
+              <table class="tabela tabela--simples" aria-labelledby="t-tapiocas-cuscuz-cafe">
                 <thead>
                   <tr>
                     <th scope="col">Item</th>
@@ -367,7 +379,7 @@
 
             <section class="categoria" id="refrigerantes-cervejas">
               <h3 id="t-refrigerantes-cervejas">Refrigerantes e cervejas</h3>
-              <table class="tabela" aria-labelledby="t-refrigerantes-cervejas">
+              <table class="tabela tabela--simples" aria-labelledby="t-refrigerantes-cervejas">
                 <thead>
                   <tr>
                     <th scope="col">Item</th>
@@ -391,16 +403,15 @@
                     <th scope="row"><span class="item">2 litros</span></th>
                     <td>R$&nbsp;15</td>
                   </tr>
-                  <!-- PENDENTE: valores das cervejas ainda não confirmados (seção 4 do contexto). -->
+                  <!-- PENDENTE: valores das cervejas. -->
                   <tr>
                     <th scope="row"><span class="item">Cervejas</span> <span class="desc">Temos variedades de cervejas</span></th>
-                    <td class="pendente">Consultar valor no pedido</td>
+                    <td class="pendente">Consultar</td>
                   </tr>
                 </tbody>
               </table>
             </section>
 
-            <!-- PENDENTE: taxa de R$ 3,00 segue o WhatsApp; o Instagram diz "Delivery Grátis". Confirmar antes de publicar (seção 6 do contexto). -->
             <div class="cardapio__fim">
               <p>Taxa de entrega: R$&nbsp;3,00.</p>
               <a class="botao botao--amarelo" href="https://wa.me/5584999642076">Pedir pelo WhatsApp</a>
@@ -474,6 +485,7 @@
       <div>
         <p class="rodape__marca">Lanchonete e Pizzaria Lanche Bem</p>
         <p>Professor Aprígio, 176, Centro, Parelhas/RN. Todos os dias, das 17h às 22h.</p>
+        <p>WhatsApp: <a href="https://wa.me/5584999642076">(84)&nbsp;99964-2076</a></p>
       </div>
       <nav aria-label="Rodapé">
         <ul>

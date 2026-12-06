@@ -50,6 +50,15 @@
       return indice;
     }
 
+    // No celular as categorias são uma faixa rolável: mantém a atual à vista.
+    // Mexe só na rolagem horizontal da faixa, nunca na rolagem da página.
+    function mostrarNaFaixa(link) {
+      var lista = link.closest('ul');
+      if (!lista || lista.scrollWidth <= lista.clientWidth) return;
+      var recuo = parseFloat(window.getComputedStyle(lista).paddingLeft) || 0;
+      lista.scrollLeft += link.getBoundingClientRect().left - lista.getBoundingClientRect().left - recuo;
+    }
+
     function quadro() {
       agendado = false;
 
@@ -71,7 +80,10 @@
 
       if (indice !== categoriaAtual) {
         if (categoriaAtual !== -1) links[categoriaAtual].removeAttribute('aria-current');
-        if (indice !== -1) links[indice].setAttribute('aria-current', 'true');
+        if (indice !== -1) {
+          links[indice].setAttribute('aria-current', 'true');
+          mostrarNaFaixa(links[indice]);
+        }
         categoriaAtual = indice;
       }
     }
