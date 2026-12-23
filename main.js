@@ -59,26 +59,28 @@
     });
   });
 
-  var bordas = [{ nome: 'Sem recheio na borda', valor: 0 }];
+  /* A primeira borda da lista (catupiry) é a que vem se ninguém pedir outra. */
+  var bordas = [];
   $$('#bordas .item').forEach(function (el) {
     var v = $('.preco__valor', el);
     $('.item__nome', el).textContent.split(' ou ').forEach(function (n) {
       bordas.push({ nome: n.charAt(0).toUpperCase() + n.slice(1), valor: v ? centavos(v.textContent) : 0 });
     });
   });
+  bordas.push({ nome: 'Sem recheio na borda', valor: 0, sem: true });
   var taxaEntrega = centavos($('#taxa-entrega').textContent);
 
   /* ---------- a mesa ---------- */
   var DOZE_HORAS = 12 * 3600 * 1000;
-  var mesa = busca('mesa');
+  var mesa = busca('mesa2');
   if (!mesa || !Array.isArray(mesa.itens) || Date.now() - mesa.quando > DOZE_HORAS) mesa = { itens: [], pessoas: [], onde: 'mesa', n: 1 };
   mesa.itens = mesa.itens.filter(function (l) { return produtos[l.p] && produtos[l.p].variantes[l.v]; });
 
   function proximo() { return mesa.n++; }
-  function salvaMesa() { mesa.quando = Date.now(); guarda('mesa', mesa); atualizaBarra(); }
+  function salvaMesa() { mesa.quando = Date.now(); guarda('mesa2', mesa); atualizaBarra(); }
   function unidade(l) {
     var p = produtos[l.p], t = p.variantes[l.v].valor;
-    if (l.borda) t += bordas[l.borda].valor;
+    if (p.escolha === 'borda') t += bordas[l.borda || 0].valor;
     if (l.sabores) t += Math.max(0, l.sabores.length - p.inclusos) * p.adicional;
     if (l.extra) t += l.extra * p.extra;
     return t;
@@ -92,9 +94,9 @@
     var p = produtos[l.p], d = [];
     if (l.sabor !== undefined) d.push(p.sabores[l.sabor]);
     if (l.sabores) d.push(l.sabores.map(function (i, n) { return n ? p.sabores[i].toLowerCase() : p.sabores[i]; }).join(', '));
-    if (l.borda) d.push('Borda: ' + bordas[l.borda].nome.toLowerCase());
+    if (p.escolha === 'borda') { var b = bordas[l.borda || 0]; d.push(b.sem ? 'Sem recheio na borda' : 'Borda: ' + b.nome.toLowerCase()); }
     if (l.extra) d.push(l.extra + (l.extra > 1 ? ' adicionais de sabor' : ' adicional de sabor'));
-    if (l.obs) d.push(l.obs);
+    if (l.obs) d.push('Obs.: ' + l.obs);
     return d.join('. ');
   }
   function mesmaLinha(a, b) {
@@ -180,22 +182,23 @@
   });
 
   /* ---------- recado curto depois de somar ---------- */
-  var recado = $('#recado'), relogioRecado, acoesRecado = [];
+  var recado = $('#recado'), relogioRecado, acoesRecado = [], recadoEm = 0;
   function mostraRecado(texto, acoes) {
     clearTimeout(relogioRecado);
     acoesRecado = acoes || [];
-    recado.innerHTML = '<span>' + esc(texto) + '</span>' + acoesRecado.map(function (a, i) { return '<button type="button" data-i="' + i + '">' + esc(a[0]) + '</button>'; }).join('');
+    recado.innerHTML = '<span>' + esc(texto) + '</span>' + acoesRecado.map(function (a, i) { return '<button type="button" data-i="' + i + '">' + esc(a[0]) + '</button>'; }).join('') + '<button type="button" class="recado__fecha" aria-label="Fechar o aviso">' + icone('fechar') + '</button>';
+    recadoEm = scrollY;
     (pilha[pilha.length - 1] || document.body).appendChild(recado);
     recado.hidden = false;
-    relogioRecado = setTimeout(someRecado, 8000);
+    relogioRecado = setTimeout(someRecado, 6000);
   }
   function someRecado() { clearTimeout(relogioRecado); recado.hidden = true; }
   recado.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    var f = acoesRecado[b.dataset.i][1];
+    var f = b.dataset.i && acoesRecado[b.dataset.i][1];
     someRecado();
-    f();
+    if (f) f();
   });
 
   /* ---------- somar ---------- */
@@ -249,7 +252,7 @@
     if (p.variantes.length > 1) h += '<fieldset class="pergunta"><legend>Tamanho</legend>' + pilulas('radio', 'v', p.variantes.map(function (v) { return esc(v.tam) + ' <b>' + curto(v.valor) + '</b>'; }), [l.v]) + '</fieldset>';
     if (p.escolha === 'sabor') h += '<fieldset class="pergunta"><legend>Sabor</legend>' + pilulas('radio', 'sabor', p.sabores.map(esc), l.sabor === undefined ? [] : [l.sabor]) + '</fieldset>';
     if (p.escolha === 'sabores') h += '<fieldset class="pergunta"><legend>Sabores <small>' + p.inclusos + ' já estão no preço. Cada sabor a mais custa ' + reais(p.adicional) + '.</small></legend>' + pilulas('checkbox', 'sabores', p.sabores.map(esc), l.sabores || []) + '</fieldset>';
-    if (p.escolha === 'borda') h += '<fieldset class="pergunta"><legend>Borda</legend>' + pilulas('radio', 'borda', bordas.map(function (b, i) { return esc(b.nome) + (i ? ' <b>' + (b.valor ? '+ ' + curto(b.valor) : 'grátis') + '</b>' : ''); }), [l.borda || 0]) + '</fieldset>';
+    if (p.escolha === 'borda') h += '<fieldset class="pergunta"><legend>Borda <small>A pizza já vem com ' + bordas[0].nome.toLowerCase() + '. Troque só se quiser outra.</small></legend>' + pilulas('radio', 'borda', bordas.map(function (b) { return esc(b.nome) + (b.sem ? '' : ' <b>' + (b.valor ? '+ ' + curto(b.valor) : 'grátis') + '</b>'); }), [l.borda || 0]) + '</fieldset>';
     h += '<p class="falta" id="falta" role="alert" hidden></p>';
     if (p.extra) h += '<div class="pergunta"><label id="r-extra">Adicional de sabor, ' + reais(p.extra) + ' cada</label>' + passo('extra', op.extra, 'adicional') + '</div>';
     h += '<div class="pergunta"><label for="obs">Observação</label><input type="text" id="obs" maxlength="80" autocomplete="off" placeholder="' + exemplo(p) + '" value="' + esc(l.obs || '') + '"></div>';
@@ -338,7 +341,7 @@
     var sobra = total() - solto - inteiros.reduce(function (a, b) { return a + b; }, 0);
     partes.map(function (v, i) { return [v - inteiros[i], i]; }).sort(function (a, b) { return b[0] - a[0]; })
       .slice(0, Math.max(0, Math.round(sobra))).forEach(function (x) { inteiros[x[1]]++; });
-    return { valores: inteiros, solto: solto };
+    return { valores: inteiros, solto: solto, quebrado: Math.round(sobra) > 0 };
   }
 
   function desenhaPessoas() {
@@ -363,6 +366,9 @@
     var nada = '<div class="vazia"><img src="assets/img/mascote.webp" width="640" height="561" alt=""><p><strong>A mesa está vazia</strong>Toque nos preços do cardápio e tudo aparece aqui, somado. Depois dá para marcar quem comeu o quê e ver quanto fica para cada um.</p></div>';
     if (vazia) { painelP.innerHTML = nada; painelD.innerHTML = desenhaPessoas() + '<p>Quando tiver item na mesa, aqui você marca quem comeu o quê.</p>'; poeFoco(foco); peMesa.innerHTML = '<button class="botao botao--forte botao--largo" type="button" data-acao="cardapio">Ver o cardápio</button>'; return; }
 
+    $('#mesa-aviso').innerHTML = mesa.onde === 'mesa'
+      ? '<strong>Isto é só uma simulação.</strong> O pedido não foi feito. Para pedir, fale com o atendente.'
+      : '<strong>O pedido ainda não foi feito.</strong> Ele só vale depois que você mandar no WhatsApp e a loja responder.';
     painelP.innerHTML = '<fieldset class="pergunta"><legend>Onde vai comer?</legend>' +
       '<div class="pilulas">' + [['mesa', 'Aqui'], ['retirada', 'Vou retirar'], ['entrega', 'Entrega <b>+ ' + curto(taxaEntrega) + '</b>']].map(function (o) {
         return '<label><input type="radio" name="onde" value="' + o[0] + '" data-foco="onde-' + o[0] + '"' + (mesa.onde === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
@@ -372,10 +378,12 @@
         return '<li class="linha"><div class="linha__cima"><div><p class="linha__nome">' + n + '</p>' + (d ? '<p class="linha__desc">' + esc(d) + '</p>' : '') + '</div><span class="linha__valor">' + reais(valorLinha(l)) + '</span></div>' +
           '<div class="linha__baixo"><div class="passo"><button type="button" data-acao="menos" data-id="' + l.id + '" data-foco="menos-' + l.id + '" aria-label="' + (l.q > 1 ? 'Tirar um: ' : 'Tirar da mesa: ') + n + '">' + icone(l.q > 1 ? 'menos' : 'lixo') + '</button><output>' + l.q + '</output><button type="button" data-acao="mais" data-id="' + l.id + '" data-foco="mais-' + l.id + '" aria-label="Mais um: ' + n + '">' + icone('mais') + '</button></div>' +
           '<button class="link" type="button" data-acao="editar" data-id="' + l.id + '" data-foco="editar-' + l.id + '" aria-label="Editar ' + n + '">Editar</button></div></li>';
-      }).join('') + '</ul><p><button class="link" type="button" data-acao="limpar">Limpar a mesa</button></p>';
+      }).join('') + '</ul>' + (mesa.onde === 'entrega' ? desenhaEndereco() : '') + '<p><button class="link" type="button" data-acao="limpar">Limpar a mesa</button></p>';
 
     if (aba === 'pedido') {
-      peMesa.innerHTML = '<p class="total"><span>Total' + (taxa() ? ' com entrega' : '') + '</span><b>' + reais(total()) + '</b></p><button class="botao botao--forte botao--largo" type="button" data-abre="comanda" data-troca="nao">Mostrar ao atendente</button>';
+      peMesa.innerHTML = '<p class="total"><span>Total' + (taxa() ? ' com entrega' : '') + '</span><b>' + reais(total()) + '</b></p>' + (mesa.onde === 'mesa'
+        ? '<button class="botao botao--forte botao--largo" type="button" data-abre="comanda" data-troca="nao">Mostrar ao atendente</button>'
+        : '<button class="botao botao--forte botao--largo" type="button" data-acao="whatsapp">Mandar pedido no WhatsApp</button>' + (foraDaHora() ? '<p class="fora">Agora a loja está fechada. Atende de terça a domingo, das 17h às 22h.</p>' : ''));
     } else {
       painelD.innerHTML = desenhaPessoas() +
         '<h3 class="sub">Quem comeu o quê?</h3><p>Todo mundo já está marcado em tudo. Toque no nome para tirar quem não comeu.</p><ul id="quem"></ul><h3 class="sub">Cada um paga</h3><div id="conta"></div>';
@@ -400,8 +408,130 @@
     var r = divide();
     $('#conta').innerHTML = '<ul class="conta" aria-live="polite">' + mesa.pessoas.map(function (p, i) { return '<li><span>' + esc(nomePessoa(p)) + '</span><b>' + reais(r.valores[i]) + '</b></li>'; }).join('') +
       '<li class="conta__total"><span>Total' + (taxa() ? ' com entrega' : '') + '</span><b>' + reais(total()) + '</b></li></ul>' +
+      (r.quebrado ? '<p class="linha__desc">Os centavos que não dividem certo foram arredondados.</p>' : '') +
       (r.solto ? '<p class="falta">Falta dividir ' + reais(r.solto) + '. Tem item sem ninguém marcado.</p>' : '');
   }
+  /* ---------- entrega: endereço com sugestões ---------- */
+  var ENDERECOS = window.LancheBemEnderecos || { bairros: [], ruas: [] };
+  var ende = busca('endereco') || { modo: 'digitar', bairro: '', rua: '', numero: '', ref: '' };
+  function campoSugestao(id, rotulo, dica) {
+    return '<div class="campo"><label for="e-' + id + '">' + rotulo + '</label><input type="text" id="e-' + id + '" data-ende="' + id + '" data-foco="e-' + id + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-' + id + '" autocomplete="off" maxlength="60" placeholder="' + dica + '" value="' + esc(ende[id]) + '"><ul class="sugestoes" id="l-' + id + '" role="listbox" aria-label="Sugestões de ' + rotulo.toLowerCase() + '" hidden></ul></div>';
+  }
+  function desenhaEndereco() {
+    return '<fieldset class="pergunta entrega"><legend>Onde entregar? <small>A entrega é só na cidade de Parelhas.</small></legend><div class="pilulas">' +
+      [['digitar', 'Escrever o endereço'], ['zap', 'Mandar a localização no WhatsApp']].map(function (o) {
+        return '<label><input type="radio" name="modo-ende" value="' + o[0] + '" data-foco="modo-' + o[0] + '"' + (ende.modo === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
+      }).join('') + '</div></fieldset>' +
+      (ende.modo === 'zap'
+        ? '<p class="entrega__dica">O pedido vai com o recado de que você manda a localização em seguida. Na conversa, toque no clipe (ou no +) e escolha Localização.</p>'
+        : '<div class="entrega__campos">' + campoSugestao('bairro', 'Bairro', 'Comece a escrever') + campoSugestao('rua', 'Rua', 'Comece a escrever') +
+          '<div class="campo campo--curto"><label for="e-numero">Número</label><input type="text" id="e-numero" data-ende="numero" data-foco="e-numero" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Ex.: 120" value="' + esc(ende.numero) + '"></div>' +
+          '<div class="campo"><label for="e-ref">Complemento ou ponto de referência <small>Se precisar</small></label><input type="text" id="e-ref" data-ende="ref" data-foco="e-ref" maxlength="90" autocomplete="off" placeholder="Ex.: casa de portão azul" value="' + esc(ende.ref) + '"></div>' +
+          '<p class="entrega__dica">O endereço fica guardado só neste celular.</p></div>') +
+      '<p class="falta" id="falta-ende" role="alert" hidden></p>';
+  }
+  function guardaEnde() { guarda('endereco', ende); }
+  /* Escrita do jeito que se fala: maris acha Mariz, clovis acha Clóvis, tereza acha Teresa. */
+  function somDe(t) { return semAcento(t).replace(/ç|ss/g, 's').replace(/z/g, 's').replace(/y/g, 'i').replace(/w/g, 'v').replace(/ph/g, 'f').replace(/h/g, '').replace(/ou/g, 'o').replace(/n(?=[pb])/g, 'm').replace(/([a-z])\1/g, '$1'); }
+  function sugere(campo) {
+    var id = campo.dataset.ende, lista = $('#l-' + id), q = semAcento(campo.value.trim()), nomes;
+    if (id === 'bairro') nomes = ENDERECOS.bairros.slice();
+    else {
+      var doBairro = function (r) { return r.slice(1).indexOf(ende.bairro) >= 0 ? 0 : 1; };
+      nomes = ENDERECOS.ruas.slice().sort(function (a, b) { return doBairro(a) - doBairro(b); }).map(function (r) { return r[0]; });
+    }
+    var bate = nomes.filter(function (n) { var t = somDe(n); return !q || somDe(q).split(/\s+/).every(function (p) { return t.indexOf(p) >= 0; }); });
+    var exato = nomes.some(function (n) { return semAcento(n) === q; });
+    var h = (id === 'rua' && !q ? bate.slice(0, 6) : bate.slice(0, 9)).map(function (n) { return '<li role="option" id="o-' + id + '-' + nomes.indexOf(n) + '" data-valor="' + esc(n) + '">' + esc(n) + '</li>'; });
+    if (!exato) h.push('<li role="option" id="o-' + id + '-outro" class="sugestoes__outro" data-valor="' + esc(campo.value.trim()) + '" data-outro>' + (q ? 'Usar "' + esc(campo.value.trim()) + '"' : (id === 'bairro' ? 'Outro bairro, vou escrever' : 'Outra rua, vou escrever')) + '</li>');
+    lista.innerHTML = h.join('');
+    lista.hidden = exato && bate.length === 1;
+    campo.setAttribute('aria-expanded', !lista.hidden);
+    campo.removeAttribute('aria-activedescendant');
+  }
+  function fechaLista(campo) { var l = $('#l-' + campo.dataset.ende); if (l) { l.hidden = true; campo.setAttribute('aria-expanded', 'false'); campo.removeAttribute('aria-activedescendant'); } }
+  function escolhe(campo, op) {
+    if (op.hasAttribute('data-outro') && !op.dataset.valor) { fechaLista(campo); campo.placeholder = campo.dataset.ende === 'bairro' ? 'Escreva o bairro' : 'Escreva a rua'; campo.focus(); return; }
+    campo.value = ende[campo.dataset.ende] = op.dataset.valor;
+    guardaEnde();
+    fechaLista(campo);
+    $('#falta-ende').hidden = true;
+    var prox = campo.dataset.ende === 'bairro' ? $('#e-rua') : $('#e-numero');
+    if (prox && !prox.value) prox.focus(); else campo.blur();
+  }
+  painelP.addEventListener('focusin', function (e) { if (e.target.getAttribute('role') !== 'combobox') return; sugere(e.target); if (matchMedia('(pointer: coarse)').matches) e.target.closest('.campo').scrollIntoView({ block: 'start' }); });
+  painelP.addEventListener('focusout', function (e) { if (e.target.getAttribute('role') === 'combobox') fechaLista(e.target); });
+  /* Segura o foco no campo enquanto o dedo toca na sugestão. */
+  painelP.addEventListener('mousedown', function (e) { if (e.target.closest('.sugestoes')) e.preventDefault(); });
+  painelP.addEventListener('click', function (e) { var o = e.target.closest('.sugestoes [role="option"]'); if (o) escolhe($('input', o.closest('.campo')), o); });
+  painelP.addEventListener('input', function (e) {
+    var id = e.target.dataset.ende;
+    if (!id) return;
+    ende[id] = e.target.value.trim();
+    guardaEnde();
+    $('#falta-ende').hidden = true;
+    if (e.target.getAttribute('role') === 'combobox') sugere(e.target);
+  });
+  painelP.addEventListener('keydown', function (e) {
+    var c = e.target;
+    if (!c.dataset || c.getAttribute('role') !== 'combobox') return;
+    var lista = $('#l-' + c.dataset.ende), ops = $$('[role="option"]', lista), i = ops.findIndex(function (o) { return o.getAttribute('aria-selected') === 'true'; });
+    if (e.key === 'Escape' && !lista.hidden) { e.preventDefault(); e.stopPropagation(); fechaLista(c); return; }
+    if (e.key === 'Enter') { e.preventDefault(); if (!lista.hidden && ops[i]) escolhe(c, ops[i]); else c.blur(); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    if (lista.hidden) { sugere(c); return; }
+    if (ops[i]) ops[i].removeAttribute('aria-selected');
+    i = (i + (e.key === 'ArrowDown' ? 1 : -1) + ops.length) % ops.length;
+    ops[i].setAttribute('aria-selected', 'true');
+    ops[i].scrollIntoView({ block: 'nearest' });
+    c.setAttribute('aria-activedescendant', ops[i].id);
+  });
+
+  /* Horário de Parelhas, mesmo que o celular esteja em outro fuso. */
+  function foraDaHora() {
+    try {
+      var p = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Fortaleza', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      return p.weekday === 'Mon' || +p.hour < 17 || +p.hour >= 22;
+    } catch (e) { return false; }
+  }
+  /* Monta o texto e abre a conversa. Quem manda é a pessoa, apertando enviar no WhatsApp. */
+  function textoPedido() {
+    var t = ['*Pedido pelo site*', ''];
+    juntas().forEach(function (j) {
+      var d = detalhe(j.l);
+      t.push(j.q + 'x ' + nomeLinha(j.l) + ' - ' + reais(unidade(j.l) * j.q));
+      if (d) t.push('   ' + d);
+    });
+    t.push('');
+    if (taxa()) t.push('Taxa de entrega: ' + reais(taxa()));
+    t.push('*Total: ' + reais(total()) + '*', '');
+    if (mesa.onde === 'retirada') t.push('*Vou retirar na loja*');
+    else if (ende.modo === 'zap') t.push('*Entrega em Parelhas*', 'Vou mandar a minha localização aqui na conversa.');
+    else {
+      t.push('*Entrega em Parelhas*', ende.rua + ', ' + ende.numero, 'Bairro: ' + ende.bairro);
+      if (ende.ref) t.push('Referência: ' + ende.ref);
+    }
+    return t.join('\n').replace(/\u00a0/g, ' ');
+  }
+  function mandaWhatsApp() {
+    if (mesa.onde === 'entrega' && ende.modo !== 'zap') {
+      var falta = [['bairro', 'Escolha ou escreva o bairro.'], ['rua', 'Escolha ou escreva a rua.'], ['numero', 'Falta o número da casa. Se não tiver, escreva s/n.']].filter(function (f) { return !ende[f[0]]; })[0];
+      if (falta) {
+        var a = $('#falta-ende');
+        $('#e-' + falta[0]).focus({ preventScroll: true });
+        a.textContent = falta[1];
+        a.hidden = false;
+        $('#e-' + falta[0]).closest('.campo').scrollIntoView({ block: 'center' });
+        return;
+      }
+    }
+    var url = 'https://wa.me/5584999642076?text=' + encodeURIComponent(textoPedido());
+    var w = window.open(url, '_blank');
+    if (w) w.opener = null; else location.href = url;
+  }
+
   aoAbrir.mesa = function () { desenhaMesa(); painelP.scrollTop = 0; };
   aoFechar.comanda = function () {};
 
@@ -445,6 +575,7 @@
         var r = divide();
         copia('Conta da Lanche Bem (simulação)\n' + mesa.pessoas.map(function (p, n) { return nomePessoa(p) + ': ' + reais(r.valores[n]); }).join('\n') + (r.solto ? '\nFalta dividir: ' + reais(r.solto) : '') + '\nTotal: ' + reais(total()), r.solto ? 'Copiado, mas falta dividir ' + reais(r.solto) : '');
         return;
+      case 'whatsapp': mandaWhatsApp(); return;
       case 'cardapio': fecha(function () { $('#cardapio').scrollIntoView(); }); return;
     }
     desenhaMesa();
@@ -457,6 +588,7 @@
   });
   $('#mesa').addEventListener('change', function (e) {
     var a = e.target;
+    if (a.name === 'modo-ende') { ende.modo = a.value; guardaEnde(); desenhaMesa(); return; }
     if (a.name === 'onde') { mesa.onde = a.value; salvaMesa(); desenhaMesa(); }
     if (a.dataset.linha) {
       var l = mesa.itens.filter(function (x) { return x.id === +a.dataset.linha; })[0];
@@ -486,14 +618,17 @@
     });
     return saida;
   }
+  var ONDE = { mesa: 'Para comer aqui', retirada: 'Para retirar', entrega: 'Para entregar' };
   aoAbrir.comanda = function () {
-    var onde = { mesa: 'Para comer aqui', retirada: 'Para retirar', entrega: 'Para entregar' }[mesa.onde];
+    var onde = ONDE[mesa.onde];
     $('#corpo-comanda').innerHTML = '<p class="comanda__onde">' + onde + '</p><ul>' +
       juntas().map(function (j) { var l = j.l, d = detalhe(l); return '<li class="item-c"><b>' + j.q + 'x</b><div><strong>' + esc(nomeLinha(l)) + '</strong>' + (d ? '<small>' + esc(d) + '</small>' : '') + '</div></li>'; }).join('') +
-      '</ul><p class="total"><span>Total' + (taxa() ? ' com entrega' : '') + '</span><b>' + reais(total()) + '</b></p><p class="simulacao" style="margin:1.2rem 0 0">Ainda não foi pedido. Confirme com o atendente.</p>';
+      (taxa() ? '<li class="item-c"><b></b><div>Taxa de entrega, ' + reais(taxa()) + '</div></li>' : '') +
+      '</ul><p class="total"><span>Total</span><b>' + reais(total()) + '</b></p><p class="simulacao" style="margin:1.2rem 0 0">' +
+      'Ainda não foi pedido. Confirme com o atendente.</p>';
   };
   $('#copiar').addEventListener('click', function () {
-    copia('Lanche Bem (simulação, ainda não pedido)\n' + juntas().map(function (j) { var l = j.l, d = detalhe(l); return j.q + 'x ' + nomeLinha(l) + (d ? ' (' + d + ')' : ''); }).join('\n') + '\nTotal: ' + reais(total()));
+    copia('Lanche Bem (simulação, ainda não pedido)\n' + ONDE[mesa.onde] + '\n' + juntas().map(function (j) { var l = j.l, d = detalhe(l); return j.q + 'x ' + nomeLinha(l) + (d ? ' (' + d + ')' : ''); }).join('\n') + (taxa() ? '\nTaxa de entrega: ' + reais(taxa()) : '') + '\nTotal: ' + reais(total()));
   });
   function copia(texto, aviso) {
     texto = texto.replace(/\u00a0/g, ' ');
@@ -606,7 +741,7 @@
   /* ---------- busca ---------- */
   var caixaBusca = $('#busca'), campo = $('#campo-busca'), abreBusca = $('#abre-busca'), avisoBusca = $('#busca-aviso');
   var VAZIAS = /^(d[eoa]s?|com|e|o|a|os|as|um|uma|no|na)$/;
-  var OUTRO_NOME = { coca: 'refrigerante', cola: 'refrigerante', guarana: 'refrigerante', fanta: 'refrigerante', refri: 'refrigerante', soda: 'refrigerante', latinha: 'lata', mucarela: 'mussarela', mozarela: 'mussarela', mozzarella: 'mussarela', medio: 'media', pequeno: 'pequena', promocao: 'promocion', promo: 'promocion', hamburger: 'hamburguer', burger: 'burg', queijos: 'queijo' };
+  var OUTRO_NOME = { cafezinho: 'cafe', cuscus: 'cuscuz', cuzcuz: 'cuscuz', cuzcus: 'cuscuz', pepsi: 'refrigerante', sprite: 'refrigerante', coca: 'refrigerante', cola: 'refrigerante', guarana: 'refrigerante', fanta: 'refrigerante', refri: 'refrigerante', soda: 'refrigerante', latinha: 'lata', mucarela: 'mussarela', mozarela: 'mussarela', mozzarella: 'mussarela', medio: 'media', pequeno: 'pequena', promocao: 'promocion', promo: 'promocion', hamburger: 'hamburguer', burger: 'burg', queijos: 'queijo' };
   function palavras(t) { return semAcento(t).replace(/-/g, ' ').split(/[^a-z0-9]+/).filter(Boolean); }
   var alvos = $$('#lista-cardapio .item').map(function (el) {
     var c = el.closest('.categoria');
@@ -644,6 +779,7 @@
     $$('.categoria').forEach(function (c) { c.hidden = !$('.item:not([hidden])', c); });
     $('#cardapio').classList.toggle('buscando', !!q.length);
     avisoBusca.textContent = !q.length ? '' : n ? n + (n > 1 ? ' itens com ' : ' item com ') + '"' + digitado + '"' : 'Nada com "' + digitado + '". Tente só o nome ou um ingrediente, como bacon, laranja ou lata.';
+    if (n && /\b(coca|cola|guarana|fanta|pepsi|sprite)\b/.test(semAcento(digitado))) avisoBusca.textContent = 'O cardápio não diz a marca. Pergunte ao atendente. Refrigerantes:';
     if (q.length) scrollTo({ top: avisoBusca.getBoundingClientRect().top + scrollY - $('.barra').getBoundingClientRect().height - ($('.topo').getBoundingClientRect().bottom > 0 ? $('.topo').offsetHeight : 0), behavior: 'instant' });
     marcaCategoria();
   }
@@ -651,6 +787,7 @@
   function mostraBusca(sim) {
     if (sim) { antesDaBusca = scrollY; history.scrollRestoration = 'manual'; history.pushState({ busca: 1 }, ''); }
     caixaBusca.hidden = !sim;
+    $('.barra').classList.toggle('com-busca', sim);
     abreBusca.setAttribute('aria-expanded', sim);
     if (sim) campo.focus({ preventScroll: true }); else { campo.value = ''; filtra(); }
   }
@@ -706,7 +843,7 @@
     if (!arrasta) return;
     var dx = e.clientX - arrasta.x, dy = e.clientY - arrasta.y;
     arrasta.andou = Math.max(arrasta.andou, Math.abs(dx) + Math.abs(dy));
-    giro = arrasta.g - dx * 0.45;
+    giro = Math.max(-12, Math.min(32, arrasta.g - dx * 0.45));
     if (e.pointerType === 'mouse') inclina = Math.max(-34, Math.min(16, arrasta.i - dy * 0.25));
     moveHero();
   });
@@ -732,10 +869,21 @@
   function aoRolar() {
     if (pediu) return;
     pediu = true;
-    requestAnimationFrame(function () { pediu = false; marcaCategoria(); if (scrollY < hero.offsetHeight + 200) moveHero(); });
+    requestAnimationFrame(function () { pediu = false; marcaCategoria(); if (!recado.hidden && !pilha.length && Math.abs(scrollY - recadoEm) > 90) someRecado(); if (scrollY < hero.offsetHeight + 200) moveHero(); });
   }
   addEventListener('scroll', aoRolar, { passive: true });
   addEventListener('resize', aoRolar);
+
+  /* ---------- 360 da frente da loja: o mapa do Google só carrega se a pessoa pedir ---------- */
+  $('#abre-360').addEventListener('click', function () {
+    var f = document.createElement('iframe');
+    f.src = this.dataset.mapa;
+    f.title = 'Vista em 360 graus da frente da Lanche Bem, no Google Street View';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'no-referrer-when-downgrade';
+    this.replaceWith(f);
+    f.focus();
+  });
 
   /* ---------- joguinho: o arquivo só baixa quando alguém abre ---------- */
   var jogoPronto = null;
@@ -749,7 +897,7 @@
     if (window.LancheBemJogo) { requestAnimationFrame(inicia); return; }
     if (jogoPronto) return;
     var s = jogoPronto = document.createElement('script');
-    s.src = 'jogo.js?v=11';
+    s.src = 'jogo.js?v=12';
     s.onload = inicia;
     s.onerror = function () { jogoPronto = null; s.remove(); $('#jogo-area').innerHTML = '<div class="jogo__tela"><h3>O jogo não carregou</h3><p>Confira a internet, feche e abra de novo.</p></div>'; };
     document.head.appendChild(s);

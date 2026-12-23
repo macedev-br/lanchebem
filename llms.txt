@@ -10,7 +10,9 @@
 - Instagram: https://www.instagram.com/lanchebem._/
 - Site com o cardápio: https://macedev-br.github.io/lanchebem/
 
-O site não recebe pedidos. Ele mostra o cardápio, soma uma simulação e divide a conta. Para pedir, fale com o atendente ou use o WhatsApp.
+No site dá para ver o cardápio, montar o pedido, dividir a conta e mandar tudo pronto pelo WhatsApp, para entrega ou retirada. A entrega é só na cidade de Parelhas. O pedido só vale depois que a loja responde.
+
+A pizza já vem com borda de catupiry, sem custo.
 
 ## Pizzas tradicionais
 

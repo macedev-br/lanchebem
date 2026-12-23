@@ -167,7 +167,7 @@
       vez = (vez + 1) % jogadores.length;
       h += '<ul class="placar">' + jogadores.slice().sort(function (a, b) { return (placar[b] === undefined ? -1 : placar[b]) - (placar[a] === undefined ? -1 : placar[a]); }).map(function (n) {
         return '<li><span>' + op.esc(n) + '</span><b>' + (placar[n] === undefined ? 'não jogou' : placar[n]) + '</b></li>';
-      }).join('') + '</ul>' + lider() + '<button class="botao botao--forte botao--largo" type="button" data-passa>Passe o celular para ' + op.esc(jogadores[vez]) + '</button>';
+      }).join('') + '</ul>' + lider() + '<button class="botao botao--forte botao--largo" type="button" data-passa>' + (lider() ? 'Nova rodada, começa ' : 'Passe o celular para ') + op.esc(jogadores[vez]) + '</button>';
     } else {
       h += '<p>' + (bateu && pontos ? 'Recorde novo neste celular.' : 'O recorde neste celular é ' + caixasTexto(Math.max(recorde, pontos)) + '.') + '</p><button class="botao botao--forte botao--largo" type="button">Jogar de novo</button>';
     }

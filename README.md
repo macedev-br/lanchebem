@@ -2,7 +2,7 @@
 
 Site do cardápio da Lanchonete e Pizzaria Lanche Bem, em Parelhas/RN. Foi feito para abrir no celular pelo QR Code da mesa.
 
-HTML, CSS e JavaScript puros, publicados pelo GitHub Pages. Não tem servidor: a mesa, os nomes e os ajustes ficam guardados só no aparelho de quem abriu, e a mesa some depois de 12 horas.
+HTML, CSS e JavaScript puros, publicados pelo GitHub Pages. Não tem servidor: a mesa, os nomes, o endereço e os ajustes ficam guardados só no aparelho de quem abriu, e a mesa some depois de 12 horas. O pedido de entrega ou retirada abre o WhatsApp da loja com o texto pronto, e quem envia é a pessoa.
 
 ## Onde mexer
 
@@ -11,6 +11,9 @@ HTML, CSS e JavaScript puros, publicados pelo GitHub Pages. Não tem servidor: a
 | Preço, item, ingrediente | `index.html`. A soma e a divisão leem o preço dali. Repita a mudança em `llms.txt`. |
 | Horário | `index.html` (procure por "17h" e por "openingHours") e `llms.txt` |
 | Taxa de entrega | `index.html` (`id="taxa-entrega"`) e `llms.txt` |
+| Bairros e ruas sugeridos na entrega | `enderecos.js` |
+| Número do WhatsApp | `index.html`, `main.js` (procure por "wa.me") e `llms.txt` |
+| Borda que já vem na pizza | é a primeira da lista de bordas no `index.html` |
 | Cores | começo do `style.css` |
 | Regras do joguinho | `jogo.js` |
 
