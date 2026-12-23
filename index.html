@@ -2,501 +2,591 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lanche Bem | Lanchonete e Pizzaria em Parelhas/RN</title>
-  <meta name="description" content="Lanchonete e Pizzaria Lanche Bem, no Centro de Parelhas/RN. Pizzas, sanduíches, tapiocas, cuscuz recheado, sucos e vitaminas. Todos os dias, das 17h às 22h. Peça pelo WhatsApp.">
-  <meta name="theme-color" content="#0B0B0B">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lanche Bem, pizzaria em Parelhas/RN | Cardápio e preços</title>
+  <meta name="description" content="Pizzaria em Parelhas/RN: pizza grande a partir de R$ 28 e pequena a partir de R$ 22. Veja o cardápio completo da Lanche Bem. De terça a domingo, das 17h às 22h, com entrega.">
+  <meta name="theme-color" content="#FFC42E">
   <link rel="canonical" href="https://macedev-br.github.io/lanchebem/">
   <link rel="icon" type="image/png" href="assets/img/pizza-avatar.png">
   <link rel="apple-touch-icon" href="assets/img/pizza-avatar.png">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://macedev-br.github.io/lanchebem/">
-  <meta property="og:title" content="Lanchonete e Pizzaria Lanche Bem">
-  <meta property="og:description" content="Centro de Parelhas/RN. Todos os dias, das 17h às 22h. Peça pelo WhatsApp.">
-  <meta property="og:image" content="https://macedev-br.github.io/lanchebem/assets/img/pizza-avatar.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
-  <link rel="stylesheet" href="style.css?v=5">
-  <!-- Sem "defer" de propósito: o arquivo é pequeno e marca a página antes da primeira pintura, para o hero não mudar de altura depois de aparecer. -->
-  <script src="main.js"></script>
+  <meta property="og:title" content="Cardápio da Lanche Bem">
+  <meta property="og:description" content="Pizzas, sanduíches, tapiocas, cuscuz, sucos e bebidas. De terça a domingo, das 17h às 22h, no Centro de Parelhas/RN.">
+  <meta property="og:image" content="https://macedev-br.github.io/lanchebem/assets/img/compartilhar.jpg">
+  <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/atkinson-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=11">
+  <script>
+    /* Aplica as preferências salvas antes da primeira pintura, para a tela não piscar. */
+    (function (r) {
+      r.classList.add('js');
+      var p = {};
+      try { p = JSON.parse(localStorage.getItem('lanchebem:ajustes')) || {}; } catch (e) {}
+      if (p.tema === 'escuro') r.dataset.tema = 'escuro';
+      if (p.contraste) r.dataset.contraste = 'alto';
+      if (p.letra) r.dataset.letra = p.letra;
+      if (p.voz) r.dataset.voz = 'sim';
+      if (!location.hash && !(function () { try { var v = sessionStorage.lanchebem; sessionStorage.lanchebem = 1; return v; } catch (e) {} })()) r.classList.add('entrada');
+      if (p.calmo === undefined ? matchMedia('(prefers-reduced-motion: reduce)').matches : p.calmo) r.dataset.movimento = 'menos';
+    })(document.documentElement);
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "@id": "https://macedev-br.github.io/lanchebem/#loja",
+    "name": "Lanchonete e Pizzaria Lanche Bem",
+    "alternateName": "Lanche Bem",
+    "description": "Pizzaria e lanchonete em Parelhas, Rio Grande do Norte. Pizzas, sanduíches, tapiocas, cuscuz recheado, sucos e bebidas.",
+    "url": "https://macedev-br.github.io/lanchebem/",
+    "image": "https://macedev-br.github.io/lanchebem/assets/img/compartilhar.jpg",
+    "logo": "https://macedev-br.github.io/lanchebem/assets/img/logo.webp",
+    "telephone": "+55 84 99964-2076",
+    "servesCuisine": ["Pizza", "Lanches", "Tapioca", "Cuscuz"],
+    "currenciesAccepted": "BRL",
+    "paymentAccepted": "Cartão, Pix",
+    "hasMenu": "https://macedev-br.github.io/lanchebem/#cardapio",
+    "address": { "@type": "PostalAddress", "streetAddress": "Professor Aprígio, 176, Centro", "addressLocality": "Parelhas", "addressRegion": "RN", "addressCountry": "BR" },
+    "openingHoursSpecification": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "17:00", "closes": "22:00" },
+    "sameAs": ["https://www.instagram.com/lanchebem._/"]
+  }
+  </script>
+  <script src="main.js?v=11" defer></script>
 </head>
 <body>
-  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="ic-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="ic-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="ic-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="ic-busca" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+    <symbol id="ic-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="ic-acesso" viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="1.7"/><path d="M4.5 9l7.5 1.4L19.5 9M12 10.4v4.2M12 14.6L8.6 21M12 14.6l3.4 6.4"/></symbol>
+    <symbol id="ic-som" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 010 6M18 6.5a8 8 0 010 11"/></symbol>
+    <symbol id="ic-parar" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
+    <symbol id="ic-lixo" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/></symbol>
+  </svg>
+
+  <a class="pular" href="#cardapio">Pular para o cardápio</a>
 
   <header class="topo">
-    <a class="marca" href="#inicio">
-      <img class="marca__logo" src="assets/img/pizza-avatar.png" width="512" height="512" alt="">
-      <span class="marca__nome">Lanche Bem <span class="marca__tipo">Lanchonete e Pizzaria</span></span>
-    </a>
-    <nav class="topo__nav" aria-label="Seções do site">
-      <ul>
-        <li><a href="#sobre">Sobre</a></li>
-        <li><a href="#cardapio">Cardápio</a></li>
-        <li><a href="#como-pedir">Como pedir</a></li>
-        <li><a href="#onde-fica">Onde fica</a></li>
-      </ul>
-    </nav>
-    <a class="botao botao--amarelo topo__pedido" href="https://wa.me/5584999642076"><span>Pedir <span class="extra">pelo WhatsApp</span></span></a>
+    <a class="topo__marca" href="#inicio"><img src="assets/img/logo.webp" width="640" height="273" alt="Lanchonete e Pizzaria Lanche Bem, voltar ao início"></a>
+    <div class="topo__botoes so-js">
+      <button class="botao-ic" type="button" data-abre="ajustes" aria-label="Acessibilidade e aparência"><svg class="ic" aria-hidden="true"><use href="#ic-acesso"/></svg></button>
+      <button class="botao-ic" type="button" data-abre="menu" aria-label="Abrir menu"><svg class="ic" aria-hidden="true"><use href="#ic-menu"/></svg></button>
+    </div>
   </header>
 
-  <main id="conteudo">
-
+  <main>
     <section class="hero" id="inicio" aria-labelledby="titulo-hero">
-      <div class="hero__palco">
-        <div class="hero__texto">
-          <div class="hero__leitura">
-            <p class="hero__local">Lanchonete e Pizzaria em Parelhas/RN</p>
-            <h1 id="titulo-hero">Sabor que te faz <span class="destaque">voltar</span></h1>
-            <p class="hero__chamada">Pizza, sanduíche, tapioca e cuscuz recheado. Todos os dias, das 17h às 22h, para entrega ou retirada.</p>
+      <div class="hero__dentro">
+        <p class="hero__frase" aria-hidden="true">Pediu,<br>chegou, é<br>Lanche&nbsp;Bem!</p>
+
+        <div class="cena" id="cena">
+          <!-- FOTO DA PIZZA: para trocar, use uma foto vista de cima, recortada em círculo e com fundo transparente, no lugar de assets/img/pizza-caixa.webp -->
+          <!-- A tampa fica num espaço 3D só dela: junto com as laterais, alguns navegadores cortavam a tampa ao rolar. -->
+          <div class="caixa caixa--tampa">
+            <div class="caixa__tampa"><div class="caixa__fora"></div></div>
+            <h1 class="caixa__dentro" id="titulo-hero"><span>Sabor que <br>te faz <br>voltar</span></h1>
           </div>
-          <p class="hero__acoes">
-            <a class="botao botao--amarelo" href="https://wa.me/5584999642076">Pedir pelo WhatsApp</a>
-            <a class="botao botao--contorno" href="#cardapio">Ver o cardápio</a>
-          </p>
-        </div>
-
-        <figure class="hero__foto">
-          <!-- SLOT DA FOTO REAL: troque assets/img/pizza-hero.webp quando a tia enviar a foto nova. -->
-          <img src="assets/img/pizza-hero.webp" width="945" height="710" alt="Pizza da Lanche Bem saindo do forno" fetchpriority="high">
-        </figure>
-
-        <div class="faixa">
-          <div class="faixa__fita">
-            <p class="faixa__linha">
-              <span>Sabor que te faz voltar!</span>
-              <span>Pediu, chegou, é Lanche Bem!</span>
-              <span aria-hidden="true">Sabor que te faz voltar!</span>
-              <span aria-hidden="true">Pediu, chegou, é Lanche Bem!</span>
-              <span aria-hidden="true">Sabor que te faz voltar!</span>
-              <span aria-hidden="true">Pediu, chegou, é Lanche Bem!</span>
-              <span aria-hidden="true">Sabor que te faz voltar!</span>
-              <span aria-hidden="true">Pediu, chegou, é Lanche Bem!</span>
-            </p>
+          <div class="caixa">
+            <div class="caixa__sombra"></div>
+            <div class="caixa__fundo"></div>
+            <img class="caixa__pizza" src="assets/img/pizza-caixa.webp" width="760" height="760" alt="Pizza da Lanche Bem na caixa, com uma fatia faltando" fetchpriority="high">
+            <div class="caixa__lado caixa__lado--tras"></div>
+            <div class="caixa__lado caixa__lado--esq"></div>
+            <div class="caixa__lado caixa__lado--dir"></div>
+            <img class="caixa__mascote" src="assets/img/mascote.webp" width="640" height="561" alt="O mascote, uma fatia de pizza com megafone, saindo da caixa">
+            <p class="caixa__lado caixa__lado--frente">Pediu, chegou, é Lanche Bem!</p>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="secao sobre" id="sobre" aria-labelledby="titulo-sobre">
-      <div class="largura sobre__grade">
-        <div>
-          <h2 id="titulo-sobre">Uma lanchonete de família em Parelhas</h2>
-          <p>A Lanche Bem é um negócio de família, com comida caseira. Fica no Centro de Parelhas e abre todos os dias, das 17h às 22h.</p>
-          <p>No cardápio tem pizza, sanduíche, tapioca, cuscuz recheado, crepioca, suco, vitamina e café coado. Você pede pelo WhatsApp e escolhe entrega ou retirada.</p>
-          <p>Acompanhe a Lanche Bem no Instagram: <a href="https://www.instagram.com/lanchebem._/">@lanchebem._</a></p>
+        <div class="hero__acoes">
+          <a class="botao botao--forte" href="#cardapio">Ver o cardápio</a>
+          <p class="hero__horario">Pizzaria e lanchonete em Parelhas/RN <span>De terça a domingo, das 17h às 22h</span></p>
         </div>
-        <img class="sobre__logo" src="assets/img/pizza-avatar.png" width="512" height="512" alt="Personagem de pizza da Lanche Bem" loading="lazy">
       </div>
+      <svg class="hero__queijo" viewBox="0 0 1440 124" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 0H1440V34c-22 0-26 22-46 22s-20-24-44-24-20 58-46 58-22-52-50-52-24 18-48 18-26-20-54-20-22 76-48 76-22-70-50-70-24 26-50 26-24-32-52-32-20 46-44 46-22-40-50-40-26 14-50 14-20-18-44-18-22 66-48 66-24-62-52-62-20 30-46 30-26-34-52-34-22 84-48 84-22-78-50-78-24 20-48 20-20-22-46-22-22 50-48 50-24-46-52-46-22 24-46 24-22-28-48-28-20 62-46 62-24-58-50-58-22 16-46 16-24-16-44-16z"/></svg>
     </section>
 
-    <section class="secao cardapio" id="cardapio" aria-labelledby="titulo-cardapio">
-      <div class="largura">
+    <section class="cardapio" id="cardapio" aria-labelledby="titulo-cardapio">
+      <div class="largura cardapio__abre">
         <h2 id="titulo-cardapio">Cardápio</h2>
-        <p class="cardapio__intro">Valores em reais. Entrega com taxa de R$&nbsp;3,00 ou retirada na loja.</p>
+        <p class="so-js">Toque nos preços para somar o pedido e dividir a conta da mesa. É só uma simulação: <strong>nada vai para a cozinha</strong>.</p>
+      </div>
 
-        <div class="cardapio__grade">
+      <div class="barra">
+        <div class="largura barra__dentro">
           <nav class="categorias" aria-label="Categorias do cardápio">
             <ul>
-              <li><a href="#pizzas-tradicionais">Pizzas tradicionais</a></li>
-              <li><a href="#pizzas-promocionais">Pizzas promocionais</a></li>
-              <li><a href="#bordas">Bordas</a></li>
-              <li><a href="#sanduiches">Sanduíches</a></li>
-              <li><a href="#tapiocas-cuscuz-cafe">Tapiocas, cuscuz e café</a></li>
-              <li><a href="#sucos-vitaminas">Sucos e vitaminas</a></li>
-              <li><a href="#refrigerantes-cervejas">Refrigerantes e cervejas</a></li>
+            <li><a href="#pizzas-tradicionais">Pizzas</a></li>
+            <li><a href="#pizzas-promocionais">Promoção</a></li>
+            <li><a href="#bordas">Bordas</a></li>
+            <li><a href="#sanduiches">Sanduíches</a></li>
+            <li><a href="#tapiocas-cuscuz-cafe">Tapioca e cuscuz</a></li>
+            <li><a href="#sucos-vitaminas">Sucos</a></li>
+            <li><a href="#refrigerantes-cervejas">Bebidas</a></li>
             </ul>
           </nav>
+          <button class="botao-ic barra__busca so-js" type="button" id="abre-busca" aria-expanded="false" aria-controls="busca" aria-label="Buscar no cardápio"><svg class="ic" aria-hidden="true"><use href="#ic-busca"/></svg></button>
+        </div>
+        <div class="largura busca" id="busca" hidden>
+          <label class="oculto" for="campo-busca">Buscar no cardápio</label>
+          <input id="campo-busca" type="search" placeholder="Bacon, cuscuz, graviola" autocomplete="off" enterkeyhint="search">
+          <button class="botao-ic" type="button" id="fecha-busca" aria-label="Fechar a busca"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button>
+        </div>
+      </div>
+      <p class="largura busca__aviso" id="busca-aviso" role="status"></p>
 
-          <div class="cardapio__lista">
+      <div class="largura" id="lista-cardapio">
 
-            <section class="categoria" id="pizzas-tradicionais">
-              <h3 id="t-pizzas-tradicionais">Pizzas tradicionais</h3>
-              <table class="tabela tabela--tamanhos" role="table" aria-labelledby="t-pizzas-tradicionais">
-                <thead role="rowgroup">
-                  <tr role="row">
-                    <th scope="col" role="columnheader">Sabor</th>
-                    <th scope="col" role="columnheader">P</th>
-                    <th scope="col" role="columnheader">M</th>
-                    <th scope="col" role="columnheader">G</th>
-                  </tr>
-                </thead>
-                <tbody role="rowgroup">
-                  <tr role="row">
-                    <th scope="row" role="rowheader"><span class="item">Mista</span> <span class="desc">Presunto, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;22</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;28</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;34</td>
-                  </tr>
-                  <tr role="row">
-                    <th scope="row" role="rowheader"><span class="item">Calabresa</span> <span class="desc">Calabresa, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;22</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;28</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;34</td>
-                  </tr>
-                  <tr role="row">
-                    <th scope="row" role="rowheader"><span class="item">Frango</span> <span class="desc">Frango, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;22</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;28</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;34</td>
-                  </tr>
-                  <tr role="row">
-                    <th scope="row" role="rowheader"><span class="item">Portuguesa</span> <span class="desc">Presunto, ovo, cebola, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;22</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;28</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;34</td>
-                  </tr>
-                  <tr role="row">
-                    <th scope="row" role="rowheader"><span class="item">4 queijos</span> <span class="desc">Mussarela, parmesão, cheddar, milho, orégano, azeitona e tomate</span></th>
-                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;22</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;28</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;34</td>
-                  </tr>
-                  <tr role="row">
-                    <th scope="row" role="rowheader"><span class="item">Bacon</span> <span class="desc">Bacon, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;30</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;35</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;40</td>
-                  </tr>
-                  <tr role="row">
-                    <th scope="row" role="rowheader"><span class="item">Carne</span> <span class="desc">Carne de sol assada, milho, orégano, mussarela, azeitona e tomate</span></th>
-                    <td role="cell"><span class="tam" aria-hidden="true">P</span>R$&nbsp;30</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">M</span>R$&nbsp;35</td>
-                    <td role="cell"><span class="tam" aria-hidden="true">G</span>R$&nbsp;40</td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
-
-            <section class="categoria" id="pizzas-promocionais">
-              <h3 id="t-pizzas-promocionais">Pizzas promocionais</h3>
-              <div class="promo">
-                <p class="promo__oferta">
-                  <span class="promo__nome">Pizza grande (G)</span>
-                  <span class="promo__preco"><span class="promo__por">por</span> R$&nbsp;28</span>
-                </p>
-                <p class="promo__sabores">Frango 3 queijos, presunto ou calabresa.</p>
-                <p class="promo__aviso">Não acompanha mussarela e azeitona.</p>
+        <section class="categoria" id="pizzas-tradicionais" aria-labelledby="t-pizzas-tradicionais">
+          <div class="categoria__topo"><h3 id="t-pizzas-tradicionais">Pizzas tradicionais</h3></div>
+          <ul class="itens">
+            <li class="item item--3" id="pizza-mista" data-escolha="borda" data-nome="Pizza mista">
+              <div class="item__texto">
+                <h4 class="item__nome">Mista</h4>
+                <p class="item__desc">Presunto, milho, orégano, mussarela, azeitona e tomate</p>
               </div>
-              <table class="tabela tabela--simples" aria-label="Mini pizza e fatia">
-                <thead>
-                  <tr>
-                    <th scope="col">Item</th>
-                    <th scope="col">Preço</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row"><span class="item">Mini pizza</span></th>
-                    <td>R$&nbsp;5</td>
-                  </tr>
-                  <!-- PENDENTE: valor da fatia. -->
-                  <tr>
-                    <th scope="row"><span class="item">Fatia de pizza</span></th>
-                    <td class="pendente">Consultar</td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
-
-            <section class="categoria" id="bordas">
-              <h3 id="t-bordas">Bordas</h3>
-              <table class="tabela tabela--simples" aria-labelledby="t-bordas">
-                <thead>
-                  <tr>
-                    <th scope="col">Borda</th>
-                    <th scope="col">Preço</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row"><span class="item">Catupiry ou cheddar</span></th>
-                    <td>Grátis</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Patê de frango</span></th>
-                    <td>R$&nbsp;4</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Chocolate ao leite</span></th>
-                    <td>R$&nbsp;4</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Chocolate branco</span></th>
-                    <td>R$&nbsp;6</td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
-
-            <section class="categoria" id="sanduiches">
-              <h3 id="t-sanduiches">Sanduíches</h3>
-              <table class="tabela tabela--simples" aria-labelledby="t-sanduiches">
-                <thead>
-                  <tr>
-                    <th scope="col">Sanduíche</th>
-                    <th scope="col">Preço</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row"><span class="item">X-frango</span> <span class="desc">Frango desfiado, queijo e salada</span></th>
-                    <td>R$&nbsp;12</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">X-carne</span> <span class="desc">Carne de sol moída, queijo e salada</span></th>
-                    <td>R$&nbsp;12</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">X-burguer</span> <span class="desc">Hambúrguer, queijo e salada</span></th>
-                    <td>R$&nbsp;12</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Eggs burger</span> <span class="desc">Hambúrguer, queijo, ovo e salada</span></th>
-                    <td>R$&nbsp;12</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Americano</span> <span class="desc">Pão de forma, 2 ovos, 2 fatias de queijo e salada</span></th>
-                    <td>R$&nbsp;15</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Misto</span> <span class="desc">Pão de forma, presunto, queijo e salada</span></th>
-                    <td>R$&nbsp;10</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Completo</span> <span class="desc">Presunto, queijo, ovo, hambúrguer e salada</span></th>
-                    <td>R$&nbsp;14</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Tropical</span> <span class="desc">Presunto, queijo, hambúrguer, abacaxi e salada</span></th>
-                    <td>R$&nbsp;12</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Tendudo</span> <span class="desc">Filé de frango, hambúrguer, bacon, queijo e salada</span></th>
-                    <td>R$&nbsp;18</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Bauru</span> <span class="desc">Presunto, queijo, ovo e salada</span></th>
-                    <td>R$&nbsp;12</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">X-calabresa</span> <span class="desc">Queijo, calabresa, acerola e salada</span></th>
-                    <td>R$&nbsp;12</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">X-bacon</span> <span class="desc">Queijo, bacon e salada</span></th>
-                    <td>R$&nbsp;12</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Hambúrguer</span> <span class="desc">Hambúrguer e salada</span></th>
-                    <td>R$&nbsp;8</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Torrada</span> <span class="desc">Pão de forma e queijo</span></th>
-                    <td>R$&nbsp;6</td>
-                  </tr>
-                </tbody>
-              </table>
-              <p class="nota">Adicional de sabor nos sanduíches: R$&nbsp;2.</p>
-            </section>
-
-            <section class="categoria" id="tapiocas-cuscuz-cafe">
-              <h3 id="t-tapiocas-cuscuz-cafe">Tapiocas, cuscuz e café</h3>
-              <table class="tabela tabela--simples" aria-labelledby="t-tapiocas-cuscuz-cafe">
-                <thead>
-                  <tr>
-                    <th scope="col">Item</th>
-                    <th scope="col">Preço</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row"><span class="item">Tapioca, 2 sabores</span> <span class="desc">Catupiry, cheddar, bacon, mussarela, frango, carne de sol, calabresa, presunto, salsicha, ovo, brigadeiro, banana com leite condensado ou coco</span></th>
-                    <td>R$&nbsp;5</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Tapioca, sabor adicional</span></th>
-                    <td>R$&nbsp;1,50</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Tapioca rendada</span> <span class="desc">Queijo coalho na massa</span></th>
-                    <td>R$&nbsp;7</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Cuscuz recheado, 2 sabores</span> <span class="desc">Acompanha tomate, cebola e massaroca</span></th>
-                    <td>R$&nbsp;10</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Cuscuz, sabor adicional</span> <span class="desc">Catupiry, cheddar, bacon, frango, carne de sol, calabresa, presunto, salsicha, ovo ou coco</span></th>
-                    <td>R$&nbsp;2</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Crepioca</span> <span class="desc">Ovo na massa</span></th>
-                    <td>R$&nbsp;7</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Café coado, xícara pequena</span></th>
-                    <td>R$&nbsp;2</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Café coado, xícara grande</span></th>
-                    <td>R$&nbsp;3</td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
-
-            <section class="categoria" id="sucos-vitaminas">
-              <h3 id="t-sucos-vitaminas">Sucos e vitaminas</h3>
-              <table class="tabela" aria-labelledby="t-sucos-vitaminas">
-                <thead>
-                  <tr>
-                    <th scope="col">Item</th>
-                    <th scope="col">300 ml</th>
-                    <th scope="col">Jarra 1 L</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row"><span class="item">Sucos</span> <span class="desc">Abacaxi, limão, acerola, manga, caju, maracujá, goiaba ou tamarindo</span></th>
-                    <td>R$&nbsp;5</td>
-                    <td>R$&nbsp;14</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Suco de laranja</span></th>
-                    <td>R$&nbsp;6</td>
-                    <td>R$&nbsp;16</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Vitaminas</span> <span class="desc">Abacate, graviola, banana, mamão, goiaba ou uva</span></th>
-                    <td>R$&nbsp;6</td>
-                    <td>R$&nbsp;16</td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
-
-            <section class="categoria" id="refrigerantes-cervejas">
-              <h3 id="t-refrigerantes-cervejas">Refrigerantes e cervejas</h3>
-              <table class="tabela tabela--simples" aria-labelledby="t-refrigerantes-cervejas">
-                <thead>
-                  <tr>
-                    <th scope="col">Item</th>
-                    <th scope="col">Preço</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row"><span class="item">Indaiá, 250 ml</span></th>
-                    <td>R$&nbsp;3</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">Lata, 350 ml</span></th>
-                    <td>R$&nbsp;5</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">1 litro</span></th>
-                    <td>R$&nbsp;10</td>
-                  </tr>
-                  <tr>
-                    <th scope="row"><span class="item">2 litros</span></th>
-                    <td>R$&nbsp;15</td>
-                  </tr>
-                  <!-- PENDENTE: valores das cervejas. -->
-                  <tr>
-                    <th scope="row"><span class="item">Cervejas</span> <span class="desc">Temos variedades de cervejas</span></th>
-                    <td class="pendente">Consultar</td>
-                  </tr>
-                </tbody>
-              </table>
-            </section>
-
-            <div class="cardapio__fim">
-              <p>Taxa de entrega: R$&nbsp;3,00.</p>
-              <a class="botao botao--amarelo" href="https://wa.me/5584999642076">Pedir pelo WhatsApp</a>
+              <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">22</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">28</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">34</span></li></ul>
+            </li>
+            <li class="item item--3" id="pizza-calabresa" data-escolha="borda" data-nome="Pizza de calabresa">
+              <div class="item__texto">
+                <h4 class="item__nome">Calabresa</h4>
+                <p class="item__desc">Calabresa, milho, orégano, mussarela, azeitona e tomate</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">22</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">28</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">34</span></li></ul>
+            </li>
+            <li class="item item--3" id="pizza-frango" data-escolha="borda" data-nome="Pizza de frango">
+              <div class="item__texto">
+                <h4 class="item__nome">Frango</h4>
+                <p class="item__desc">Frango, milho, orégano, mussarela, azeitona e tomate</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">22</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">28</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">34</span></li></ul>
+            </li>
+            <li class="item item--3" id="pizza-portuguesa" data-escolha="borda" data-nome="Pizza portuguesa">
+              <div class="item__texto">
+                <h4 class="item__nome">Portuguesa</h4>
+                <p class="item__desc">Presunto, ovo, cebola, milho, orégano, mussarela, azeitona e tomate</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">22</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">28</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">34</span></li></ul>
+            </li>
+            <li class="item item--3" id="pizza-4-queijos" data-escolha="borda" data-nome="Pizza 4 queijos">
+              <div class="item__texto">
+                <h4 class="item__nome">4 queijos</h4>
+                <p class="item__desc">Mussarela, parmesão, cheddar, catupiry, milho, orégano, azeitona e tomate</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">22</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">28</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">34</span></li></ul>
+            </li>
+            <li class="item item--3" id="pizza-bacon" data-escolha="borda" data-nome="Pizza de bacon">
+              <div class="item__texto">
+                <h4 class="item__nome">Bacon</h4>
+                <p class="item__desc">Bacon, milho, orégano, mussarela, azeitona e tomate</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">30</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">35</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">40</span></li></ul>
+            </li>
+            <li class="item item--3" id="pizza-carne" data-escolha="borda" data-nome="Pizza de carne">
+              <div class="item__texto">
+                <h4 class="item__nome">Carne</h4>
+                <p class="item__desc">Carne de sol assada, milho, orégano, mussarela, azeitona e tomate</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">30</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">35</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">40</span></li></ul>
+            </li>
+          </ul>
+        </section>
+        <section class="categoria" id="pizzas-promocionais" aria-labelledby="t-pizzas-promocionais">
+          <div class="categoria__topo"><h3 id="t-pizzas-promocionais">Pizzas promocionais</h3></div>
+          <div class="promo item" id="pizza-promocional" data-escolha="sabor" data-nome="Pizza grande promocional">
+            <div class="item__texto">
+              <h4 class="item__nome">Pizza grande</h4>
+              <p class="item__desc">Frango 3 queijos, presunto ou calabresa</p>
+              <p class="promo__aviso">Tamanho G. Não acompanha mussarela e azeitona.</p>
             </div>
-
+            <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">28</span></li></ul>
           </div>
+          <ul class="itens">
+            <li class="item" id="mini-pizza">
+              <div class="item__texto">
+                <h4 class="item__nome">Mini pizza</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">5</span></li></ul>
+            </li>
+            <li class="item" id="fatia-de-pizza">
+              <div class="item__texto">
+                <h4 class="item__nome">Fatia de pizza</h4>
+              </div>
+              <ul class="precos"><li class="preco preco--texto">Consultar</li></ul>
+            </li>
+          </ul>
+        </section>
+        <section class="categoria" id="bordas" aria-labelledby="t-bordas">
+          <div class="categoria__topo"><h3 id="t-bordas">Bordas</h3></div>
+          <p class="categoria__nota so-js">A borda você escolhe quando toca no preço da pizza.</p>
+          <ul class="itens">
+            <li class="item" id="borda-catupiry-cheddar" data-info>
+              <div class="item__texto">
+                <h4 class="item__nome">Catupiry ou cheddar</h4>
+              </div>
+              <ul class="precos"><li class="preco preco--texto">Grátis</li></ul>
+            </li>
+            <li class="item" id="borda-pate" data-info>
+              <div class="item__texto">
+                <h4 class="item__nome">Patê de frango</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">4</span></li></ul>
+            </li>
+            <li class="item" id="borda-chocolate-ao-leite" data-info>
+              <div class="item__texto">
+                <h4 class="item__nome">Chocolate ao leite</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">4</span></li></ul>
+            </li>
+            <li class="item" id="borda-chocolate-branco" data-info>
+              <div class="item__texto">
+                <h4 class="item__nome">Chocolate branco</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">6</span></li></ul>
+            </li>
+          </ul>
+        </section>
+        <section class="categoria" id="sanduiches" aria-labelledby="t-sanduiches">
+          <div class="categoria__topo"><h3 id="t-sanduiches">Sanduíches</h3></div>
+          <p class="categoria__nota so-js">Para pôr adicional ou tirar um ingrediente, some e toque em Editar.</p>
+          <ul class="itens">
+            <li class="item" id="x-frango" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">X-frango</h4>
+                <p class="item__desc">Frango desfiado, queijo e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">12</span></li></ul>
+            </li>
+            <li class="item" id="x-carne" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">X-carne</h4>
+                <p class="item__desc">Carne de sol moída, queijo e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">12</span></li></ul>
+            </li>
+            <li class="item" id="x-burguer" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">X-burguer</h4>
+                <p class="item__desc">Hambúrguer, queijo e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">12</span></li></ul>
+            </li>
+            <li class="item" id="eggs-burger" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">Eggs burger</h4>
+                <p class="item__desc">Hambúrguer, queijo, ovo e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">12</span></li></ul>
+            </li>
+            <li class="item" id="americano" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">Americano</h4>
+                <p class="item__desc">Pão de forma, 2 ovos, 2 fatias de presunto, 2 fatias de queijo e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">15</span></li></ul>
+            </li>
+            <li class="item" id="misto" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">Misto</h4>
+                <p class="item__desc">Pão de forma, presunto, queijo e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">10</span></li></ul>
+            </li>
+            <li class="item" id="completo" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">Completo</h4>
+                <p class="item__desc">Presunto, queijo, ovo, hambúrguer e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">14</span></li></ul>
+            </li>
+            <li class="item" id="tropical" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">Tropical</h4>
+                <p class="item__desc">Presunto, queijo, hambúrguer e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">12</span></li></ul>
+            </li>
+            <li class="item" id="tendudo" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">Tendudo</h4>
+                <p class="item__desc">Ovo, presunto, salsicha, hambúrguer, bacon, queijo e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">18</span></li></ul>
+            </li>
+            <li class="item" id="bauru" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">Bauru</h4>
+                <p class="item__desc">Presunto, queijo, ovo e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">12</span></li></ul>
+            </li>
+            <li class="item" id="x-calabresa" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">X-calabresa</h4>
+                <p class="item__desc">Queijo, calabresa acebolada e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">12</span></li></ul>
+            </li>
+            <li class="item" id="x-bacon" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">X-bacon</h4>
+                <p class="item__desc">Queijo, bacon e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">12</span></li></ul>
+            </li>
+            <li class="item" id="hamburguer" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">Hambúrguer</h4>
+                <p class="item__desc">Hambúrguer e salada</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">8</span></li></ul>
+            </li>
+            <li class="item" id="torrada" data-extra="adicional-sanduiche">
+              <div class="item__texto">
+                <h4 class="item__nome">Torrada</h4>
+                <p class="item__desc">Pão de forma e queijo</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">6</span></li></ul>
+            </li>
+            <li class="item" id="adicional-sanduiche" data-info>
+              <div class="item__texto">
+                <h4 class="item__nome">Adicional de sabor</h4>
+                <p class="item__desc">Em qualquer sanduíche</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">2</span></li></ul>
+            </li>
+          </ul>
+        </section>
+        <section class="categoria" id="tapiocas-cuscuz-cafe" aria-labelledby="t-tapiocas-cuscuz-cafe">
+          <div class="categoria__topo"><h3 id="t-tapiocas-cuscuz-cafe">Tapiocas, cuscuz e café</h3></div>
+          <ul class="itens">
+            <li class="item" id="tapioca" data-escolha="sabores" data-inclusos="2" data-adicional="tapioca-adicional" data-nome="Tapioca">
+              <div class="item__texto">
+                <h4 class="item__nome">Tapioca, 2 sabores</h4>
+                <p class="item__desc">Catupiry, cheddar, bacon, mussarela, frango, carne de sol, calabresa, presunto, salsicha, ovo, brigadeiro, banana com leite condensado ou coco</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">5</span></li></ul>
+            </li>
+            <li class="item" id="tapioca-adicional" data-info>
+              <div class="item__texto">
+                <h4 class="item__nome">Tapioca, sabor adicional</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">1,50</span></li></ul>
+            </li>
+            <li class="item" id="tapioca-rendada">
+              <div class="item__texto">
+                <h4 class="item__nome">Tapioca rendada</h4>
+                <p class="item__desc">Queijo coalho na massa</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">7</span></li></ul>
+            </li>
+            <li class="item" id="cuscuz" data-escolha="sabores" data-inclusos="2" data-adicional="cuscuz-adicional" data-sabores-de="cuscuz-adicional" data-nome="Cuscuz recheado">
+              <div class="item__texto">
+                <h4 class="item__nome">Cuscuz recheado, 2 sabores</h4>
+                <p class="item__desc">Acompanha tomate, cebola e mussarela</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">10</span></li></ul>
+            </li>
+            <li class="item" id="cuscuz-adicional" data-info>
+              <div class="item__texto">
+                <h4 class="item__nome">Cuscuz, sabor adicional</h4>
+                <p class="item__desc">Catupiry, cheddar, bacon, frango, carne de sol, calabresa, presunto, salsicha, ovo ou coco</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">2</span></li></ul>
+            </li>
+            <li class="item" id="crepioca">
+              <div class="item__texto">
+                <h4 class="item__nome">Crepioca</h4>
+                <p class="item__desc">Ovo na massa</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">7</span></li></ul>
+            </li>
+            <li class="item" id="cafe-coado-xicara-pequena">
+              <div class="item__texto">
+                <h4 class="item__nome">Café coado, xícara pequena</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">2</span></li></ul>
+            </li>
+            <li class="item" id="cafe-coado-xicara-grande">
+              <div class="item__texto">
+                <h4 class="item__nome">Café coado, xícara grande</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">3</span></li></ul>
+            </li>
+          </ul>
+        </section>
+        <section class="categoria" id="sucos-vitaminas" aria-labelledby="t-sucos-vitaminas">
+          <div class="categoria__topo"><h3 id="t-sucos-vitaminas">Sucos e vitaminas</h3></div>
+          <ul class="itens">
+            <li class="item item--2" id="sucos" data-escolha="sabor" data-nome="Suco">
+              <div class="item__texto">
+                <h4 class="item__nome">Sucos</h4>
+                <p class="item__desc">Abacaxi, limão, acerola, manga, caju, maracujá, goiaba, tamarindo, graviola, cajá ou uva</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__tam">300 ml</span> <span class="preco__rs">R$</span> <span class="preco__valor">5</span></li><li class="preco"><span class="preco__tam">Jarra 1 L</span> <span class="preco__rs">R$</span> <span class="preco__valor">14</span></li></ul>
+            </li>
+            <li class="item item--2" id="suco-de-laranja">
+              <div class="item__texto">
+                <h4 class="item__nome">Suco de laranja</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__tam">300 ml</span> <span class="preco__rs">R$</span> <span class="preco__valor">6</span></li><li class="preco"><span class="preco__tam">Jarra 1 L</span> <span class="preco__rs">R$</span> <span class="preco__valor">16</span></li></ul>
+            </li>
+            <li class="item item--2" id="vitaminas" data-escolha="sabor" data-nome="Vitamina">
+              <div class="item__texto">
+                <h4 class="item__nome">Vitaminas</h4>
+                <p class="item__desc">Abacate, graviola, banana, mamão, goiaba ou uva</p>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__tam">300 ml</span> <span class="preco__rs">R$</span> <span class="preco__valor">6</span></li><li class="preco"><span class="preco__tam">Jarra 1 L</span> <span class="preco__rs">R$</span> <span class="preco__valor">16</span></li></ul>
+            </li>
+          </ul>
+        </section>
+        <section class="categoria" id="refrigerantes-cervejas" aria-labelledby="t-refrigerantes-cervejas">
+          <div class="categoria__topo"><h3 id="t-refrigerantes-cervejas">Refrigerantes e cervejas</h3></div>
+          <ul class="itens">
+            <li class="item" id="indaia-250-ml">
+              <div class="item__texto">
+                <h4 class="item__nome">Indaiá, 250 ml</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">3</span></li></ul>
+            </li>
+            <li class="item" id="lata-350-ml" data-nome="Refrigerante em lata, 350 ml">
+              <div class="item__texto">
+                <h4 class="item__nome">Lata, 350 ml</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">6</span></li></ul>
+            </li>
+            <li class="item" id="refri-1-litro" data-nome="Refrigerante de 1 litro">
+              <div class="item__texto">
+                <h4 class="item__nome">1 litro</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">10</span></li></ul>
+            </li>
+            <li class="item" id="refri-2-litros" data-nome="Refrigerante de 2 litros">
+              <div class="item__texto">
+                <h4 class="item__nome">2 litros</h4>
+              </div>
+              <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">15</span></li></ul>
+            </li>
+            <li class="item" id="cervejas">
+              <div class="item__texto">
+                <h4 class="item__nome">Cervejas</h4>
+                <p class="item__desc">Variedades</p>
+              </div>
+              <ul class="precos"><li class="preco preco--texto">Consultar</li></ul>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <section class="espera so-js" id="joguinho" aria-labelledby="titulo-espera">
+      <div class="largura espera__grade">
+        <div>
+          <h2 id="titulo-espera">Enquanto a pizza não chega</h2>
+          <p>Empilhe as caixas sem derrubar o mascote. Um toque solta a caixa. Dá para jogar um de cada vez, com o placar da mesa.</p>
+          <button class="botao botao--forte" type="button" data-abre="jogo">Jogar</button>
+          <p class="espera__recorde" id="recorde-fora" hidden></p>
+        </div>
+        <div class="pilha" aria-hidden="true">
+          <img src="assets/img/mascote.webp" width="640" height="561" alt="" loading="lazy">
+          <i></i><i></i><i></i><i></i>
         </div>
       </div>
     </section>
 
-    <section class="secao pedir" id="como-pedir" aria-labelledby="titulo-pedir">
+    <section class="onde" id="onde-fica" aria-labelledby="titulo-onde">
       <div class="largura">
-        <h2 id="titulo-pedir">Como pedir</h2>
-        <ol class="passos">
-          <li>
-            <h3>Mande uma mensagem</h3>
-            <p>Chame a Lanche Bem no WhatsApp, pelo número <a href="https://wa.me/5584999642076">(84)&nbsp;99964-2076</a>, e diga o que você quer.</p>
-          </li>
-          <li>
-            <h3>Escolha entrega ou retirada</h3>
-            <p>A taxa de entrega é de R$&nbsp;3,00. Se preferir, retire o pedido na loja, na Professor Aprígio, 176, no Centro.</p>
-          </li>
-          <li>
-            <h3>Pague com cartão ou Pix</h3>
-            <p>A Lanche Bem aceita todos os cartões e Pix.</p>
-          </li>
-        </ol>
-        <a class="botao botao--amarelo" href="https://wa.me/5584999642076">Pedir pelo WhatsApp</a>
+        <h2 id="titulo-onde">Onde fica e como pedir</h2>
+        <p class="onde__familia">A Lanche Bem é uma pizzaria e lanchonete de família, no Centro de Parelhas, no Rio Grande do Norte.</p>
+        <dl class="dados">
+          <div class="so-js"><dt>Já está na mesa?</dt><dd>Some o pedido no cardápio e mostre a lista ao atendente.</dd></div>
+          <div><dt>Endereço</dt><dd>Professor Aprígio, 176, Centro, Parelhas/RN <a href="https://www.google.com/maps/search/?api=1&amp;query=Professor%20Apr%C3%ADgio%2C%20176%20-%20Centro%2C%20Parelhas%20-%20RN">Abrir no mapa</a></dd></div>
+          <div><dt>Horário</dt><dd>De terça a domingo, das 17h às 22h</dd></div>
+          <div><dt>De casa</dt><dd>Peça pelo WhatsApp <a href="https://wa.me/5584999642076">(84)&nbsp;99964-2076</a></dd></div>
+          <div><dt>Taxa de entrega</dt><dd>R$&nbsp;<span id="taxa-entrega">3,00</span>, ou retire na loja</dd></div>
+          <div><dt>Pagamento</dt><dd>Todos os cartões e Pix</dd></div>
+          <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/lanchebem._/">@lanchebem._</a></dd></div>
+        </dl>
       </div>
     </section>
-
-    <section class="secao local" id="onde-fica" aria-labelledby="titulo-local">
-      <div class="largura">
-        <h2 id="titulo-local">Onde fica</h2>
-        <div class="local__grade">
-          <address>
-            Professor Aprígio, 176<br>
-            Centro, Parelhas/RN<br>
-            CEP 59360-000
-          </address>
-          <dl>
-            <div>
-              <dt>Horário</dt>
-              <dd>Todos os dias, das 17h às 22h</dd>
-            </div>
-            <div>
-              <dt>WhatsApp</dt>
-              <dd><a href="https://wa.me/5584999642076">(84)&nbsp;99964-2076</a></dd>
-            </div>
-            <div>
-              <dt>Pagamento</dt>
-              <dd>Todos os cartões e Pix</dd>
-            </div>
-            <div>
-              <dt>Entrega</dt>
-              <dd>Taxa de R$&nbsp;3,00</dd>
-            </div>
-          </dl>
-        </div>
-        <p class="local__acoes">
-          <a class="botao botao--preto" href="https://www.google.com/maps/search/?api=1&amp;query=Professor%20Apr%C3%ADgio%2C%20176%20-%20Centro%2C%20Parelhas%20-%20RN%2C%2059360-000">Abrir no mapa</a>
-          <a class="botao botao--amarelo" href="https://wa.me/5584999642076">Pedir pelo WhatsApp</a>
-        </p>
-      </div>
-    </section>
-
   </main>
 
   <footer class="rodape">
-    <div class="largura rodape__grade">
-      <div>
-        <p class="rodape__marca">Lanchonete e Pizzaria Lanche Bem</p>
-        <p>Professor Aprígio, 176, Centro, Parelhas/RN. Todos os dias, das 17h às 22h.</p>
-        <p>WhatsApp: <a href="https://wa.me/5584999642076">(84)&nbsp;99964-2076</a></p>
-      </div>
-      <nav aria-label="Rodapé">
-        <ul>
-          <li><a href="#cardapio">Cardápio</a></li>
-          <li><a href="#como-pedir">Como pedir</a></li>
-          <li><a href="#onde-fica">Onde fica</a></li>
-          <li><a href="https://www.instagram.com/lanchebem._/">Instagram</a></li>
-        </ul>
-      </nav>
-      <p class="rodape__credito">Site por <a href="https://macedev-br.github.io/">Macedev</a></p>
+    <div class="largura">
+      <p>Lanchonete e Pizzaria Lanche Bem</p>
+      <p>Site por <a href="https://macedev-br.github.io/">Macedev</a></p>
     </div>
   </footer>
+
+  <button class="mesa-barra" type="button" data-abre="mesa" id="mesa-barra" hidden>
+    <img src="assets/img/mascote.webp" width="640" height="561" alt="">
+    <span class="mesa-barra__nome">Minha mesa <span id="barra-qtd"></span></span>
+    <span class="mesa-barra__total" id="barra-total"></span>
+  </button>
+
+  <div class="recado" id="recado" role="status" hidden></div>
+
+  <dialog class="folha folha--lado" id="menu" aria-labelledby="titulo-menu">
+    <div class="folha__topo"><h2 id="titulo-menu">Menu</h2><button class="botao-ic" type="button" data-fecha aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
+    <ul class="menu">
+      <li><a href="#cardapio" data-fecha>Cardápio</a></li>
+      <li><button type="button" data-abre="mesa">Minha mesa</button></li>
+      <li><button type="button" data-abre="jogo">Joguinho</button></li>
+      <li><a href="#onde-fica" data-fecha>Onde fica e como pedir</a></li>
+      <li><button type="button" data-abre="ajustes">Acessibilidade</button></li>
+    </ul>
+    <label class="chave"><span>Modo escuro</span><input type="checkbox" role="switch" data-ajuste="tema"></label>
+  </dialog>
+
+  <dialog class="folha folha--lado" id="ajustes" aria-labelledby="titulo-ajustes">
+    <div class="folha__topo"><h2 id="titulo-ajustes">Acessibilidade</h2><button class="botao-ic" type="button" data-fecha aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
+    <fieldset class="letras">
+      <legend>Tamanho da letra</legend>
+      <label><input type="radio" name="letra" value="0" checked><span>Normal</span></label>
+      <label><input type="radio" name="letra" value="1"><span>Grande</span></label>
+      <label><input type="radio" name="letra" value="2"><span>Maior</span></label>
+    </fieldset>
+    <label class="chave"><span>Alto contraste <small>Preto no branco, sem enfeite</small></span><input type="checkbox" role="switch" data-ajuste="contraste"></label>
+    <label class="chave"><span>Menos movimento <small>Desliga as animações do site</small></span><input type="checkbox" role="switch" data-ajuste="calmo"></label>
+    <label class="chave"><span>Ler em voz alta <small>Mostra um botão Ouvir em cada parte do cardápio</small></span><input type="checkbox" role="switch" data-ajuste="voz"></label>
+    <p class="aviso" id="voz-aviso" role="status" hidden></p>
+    <label class="chave"><span>Modo escuro</span><input type="checkbox" role="switch" data-ajuste="tema"></label>
+  </dialog>
+
+  <dialog class="folha folha--baixo" id="opcoes" aria-labelledby="titulo-opcoes">
+    <form method="dialog" id="form-opcoes">
+      <div class="folha__topo"><h2 id="titulo-opcoes"></h2><button class="botao-ic" type="button" data-fecha aria-label="Fechar sem somar"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
+      <div class="folha__corpo" id="corpo-opcoes"></div>
+      <div class="folha__pe"><button class="botao botao--forte botao--largo" type="submit" id="somar"></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="folha folha--cheia" id="mesa" aria-labelledby="titulo-mesa">
+    <div class="folha__topo"><h2 id="titulo-mesa">Minha mesa</h2><button class="botao-ic" type="button" data-fecha aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
+    <p class="simulacao"><strong>Isto é só uma simulação.</strong> O pedido não foi feito. Para pedir, fale com o atendente.</p>
+    <div class="abas" role="tablist" aria-label="Minha mesa">
+      <button type="button" role="tab" id="aba-pedido" aria-controls="painel-pedido" aria-selected="true">Pedido</button>
+      <button type="button" role="tab" id="aba-dividir" aria-controls="painel-dividir" aria-selected="false" tabindex="-1">Dividir a conta</button>
+    </div>
+    <div class="folha__corpo" id="painel-pedido" role="tabpanel" aria-labelledby="aba-pedido"></div>
+    <div class="folha__corpo" id="painel-dividir" role="tabpanel" aria-labelledby="aba-dividir" hidden></div>
+    <div class="folha__pe" id="pe-mesa"></div>
+  </dialog>
+
+  <dialog class="folha folha--cheia folha--comanda" id="comanda" aria-labelledby="titulo-comanda">
+    <div class="folha__topo"><h2 id="titulo-comanda">Mostre ao atendente</h2><button class="botao-ic" type="button" data-fecha aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
+    <div class="folha__corpo" id="corpo-comanda"></div>
+    <div class="folha__pe"><button class="botao botao--largo" type="button" id="copiar">Copiar a lista</button></div>
+  </dialog>
+
+  <dialog class="folha folha--cheia folha--jogo" id="jogo" aria-labelledby="titulo-jogo">
+    <div class="folha__topo"><h2 id="titulo-jogo">Pilha de pizza</h2><button class="botao-ic" type="button" data-fecha aria-label="Fechar o jogo"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
+    <div class="jogo" id="jogo-area"></div>
+  </dialog>
+
 </body>
 </html>

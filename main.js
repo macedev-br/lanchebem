@@ -1,114 +1,764 @@
+/* Lanche Bem. Os preços moram só no index.html: aqui eles são lidos da página, nunca repetidos.
+   Nada deste arquivo envia dados. A mesa fica guardada apenas no aparelho de quem abriu. */
 (function () {
   'use strict';
 
   var raiz = document.documentElement;
-  raiz.classList.add('com-js');
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var calmo = function () { return raiz.dataset.movimento === 'menos'; };
 
-  // Mesma condição usada no style.css para ligar o hero com profundidade.
-  var cinema = window.matchMedia(
-    '(min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)'
-  );
+  function guarda(chave, valor) { try { localStorage.setItem('lanchebem:' + chave, JSON.stringify(valor)); } catch (e) {} }
+  function busca(chave) { try { return JSON.parse(localStorage.getItem('lanchebem:' + chave)); } catch (e) { return null; } }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function icone(n) { return '<svg class="ic" aria-hidden="true"><use href="#ic-' + n + '"/></svg>'; }
+  function centavos(t) { return Math.round(parseFloat(String(t).replace(/[^\d,]/g, '').replace(',', '.')) * 100); }
+  function reais(c) { return 'R$\u00a0' + (c / 100).toFixed(2).replace('.', ','); }
+  function curto(c) { return reais(c).replace(',00', ''); }
+  function semAcento(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 
-  function limitar(valor) {
-    return Math.min(1, Math.max(0, valor));
+  /* ---------- lê o cardápio da página ---------- */
+  function separaSabores(texto) {
+    return texto.split(/, | ou /).map(function (s) { s = s.trim(); return s.charAt(0).toUpperCase() + s.slice(1); });
   }
+  function precoDe(id) { return centavos($('#' + id + ' .preco__valor').textContent); }
 
-  function trecho(progresso, inicio, fim) {
-    var t = limitar((progresso - inicio) / (fim - inicio));
-    return t * t * (3 - 2 * t);
-  }
-
-  function iniciar() {
-    var topo = document.querySelector('.topo');
-    var hero = document.querySelector('.hero');
-    var palco = document.querySelector('.hero__palco');
-    var links = Array.prototype.slice.call(document.querySelectorAll('.categorias a'));
-    var categorias = links.map(function (link) {
-      return document.getElementById(link.hash.slice(1));
+  var produtos = {};
+  $$('#lista-cardapio .item').forEach(function (el) {
+    if (el.hasAttribute('data-info')) return;
+    var d = el.dataset;
+    var precos = $$('.preco', el).filter(function (p) { return $('.preco__valor', p); });
+    if (!precos.length) return;
+    var p = produtos[el.id] = {
+      id: el.id, el: el,
+      nome: d.nome || $('.item__nome', el).textContent,
+      escolha: d.escolha || '',
+      inclusos: +d.inclusos || 0,
+      adicional: d.adicional ? precoDe(d.adicional) : 0,
+      extra: d.extra ? precoDe(d.extra) : 0,
+      sabores: [],
+      variantes: precos.map(function (li) {
+        var tam = $('.preco__tam', li);
+        return { tam: tam ? tam.textContent : '', valor: centavos($('.preco__valor', li).textContent), li: li };
+      })
+    };
+    if (p.escolha.indexOf('sabor') === 0) {
+      p.sabores = separaSabores($('.item__desc', d.saboresDe ? $('#' + d.saboresDe) : el).textContent);
+    }
+    p.variantes.forEach(function (v, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'toque';
+      b.innerHTML = v.li.innerHTML + icone('mais');
+      b.dataset.produto = p.id;
+      b.dataset.variante = i;
+      b.setAttribute('aria-label', 'Somar ' + p.nome + (v.tam ? ', ' + v.tam : '') + ', ' + reais(v.valor));
+      v.li.textContent = '';
+      v.li.appendChild(b);
+      v.botao = b;
     });
+  });
 
-    var agendado = false;
-    var categoriaAtual = -1;
-    var heroAtivo = false;
+  var bordas = [{ nome: 'Sem recheio na borda', valor: 0 }];
+  $$('#bordas .item').forEach(function (el) {
+    var v = $('.preco__valor', el);
+    $('.item__nome', el).textContent.split(' ou ').forEach(function (n) {
+      bordas.push({ nome: n.charAt(0).toUpperCase() + n.slice(1), valor: v ? centavos(v.textContent) : 0 });
+    });
+  });
+  var taxaEntrega = centavos($('#taxa-entrega').textContent);
 
-    function lerProgressoDoHero() {
-      var percurso = hero.offsetHeight - palco.offsetHeight;
-      if (percurso <= 0) return 0;
-      return limitar((topo.offsetHeight - hero.getBoundingClientRect().top) / percurso);
-    }
+  /* ---------- a mesa ---------- */
+  var DOZE_HORAS = 12 * 3600 * 1000;
+  var mesa = busca('mesa');
+  if (!mesa || !Array.isArray(mesa.itens) || Date.now() - mesa.quando > DOZE_HORAS) mesa = { itens: [], pessoas: [], onde: 'mesa', n: 1 };
+  mesa.itens = mesa.itens.filter(function (l) { return produtos[l.p] && produtos[l.p].variantes[l.v]; });
 
-    function lerCategoria() {
-      var linha = window.innerHeight * 0.4;
-      var indice = -1;
-      for (var i = 0; i < categorias.length; i++) {
-        if (categorias[i] && categorias[i].getBoundingClientRect().top <= linha) indice = i;
-      }
-      var ultima = categorias[categorias.length - 1];
-      if (indice !== -1 && ultima && ultima.getBoundingClientRect().bottom < topo.offsetHeight) {
-        indice = -1;
-      }
-      return indice;
-    }
-
-    // No celular as categorias são uma faixa rolável: mantém a atual à vista.
-    // Mexe só na rolagem horizontal da faixa, nunca na rolagem da página.
-    function mostrarNaFaixa(link) {
-      var lista = link.closest('ul');
-      if (!lista || lista.scrollWidth <= lista.clientWidth) return;
-      var recuo = parseFloat(window.getComputedStyle(lista).paddingLeft) || 0;
-      lista.scrollLeft += link.getBoundingClientRect().left - lista.getBoundingClientRect().left - recuo;
-    }
-
-    function quadro() {
-      agendado = false;
-
-      var ligado = cinema.matches && !!hero && !!palco;
-      var progresso = ligado ? lerProgressoDoHero() : 0;
-      var indice = lerCategoria();
-
-      if (ligado) {
-        palco.style.setProperty('--pizza', trecho(progresso, 0.08, 0.7).toFixed(4));
-        palco.style.setProperty('--texto', trecho(progresso, 0.12, 0.62).toFixed(4));
-        palco.style.setProperty('--faixa', trecho(progresso, 0.4, 0.9).toFixed(4));
-        heroAtivo = true;
-      } else if (heroAtivo) {
-        palco.style.removeProperty('--pizza');
-        palco.style.removeProperty('--texto');
-        palco.style.removeProperty('--faixa');
-        heroAtivo = false;
-      }
-
-      if (indice !== categoriaAtual) {
-        if (categoriaAtual !== -1) links[categoriaAtual].removeAttribute('aria-current');
-        if (indice !== -1) {
-          links[indice].setAttribute('aria-current', 'true');
-          mostrarNaFaixa(links[indice]);
-        }
-        categoriaAtual = indice;
-      }
-    }
-
-    // Relógio único: rolagem, redimensionamento e troca de preferência pedem o mesmo quadro.
-    function pedirQuadro() {
-      if (agendado) return;
-      agendado = true;
-      window.requestAnimationFrame(quadro);
-    }
-
-    window.addEventListener('scroll', pedirQuadro, { passive: true });
-    window.addEventListener('resize', pedirQuadro);
-    if (cinema.addEventListener) {
-      cinema.addEventListener('change', pedirQuadro);
-    } else if (cinema.addListener) {
-      cinema.addListener(pedirQuadro);
-    }
-
-    quadro();
+  function proximo() { return mesa.n++; }
+  function salvaMesa() { mesa.quando = Date.now(); guarda('mesa', mesa); atualizaBarra(); }
+  function unidade(l) {
+    var p = produtos[l.p], t = p.variantes[l.v].valor;
+    if (l.borda) t += bordas[l.borda].valor;
+    if (l.sabores) t += Math.max(0, l.sabores.length - p.inclusos) * p.adicional;
+    if (l.extra) t += l.extra * p.extra;
+    return t;
+  }
+  function valorLinha(l) { return unidade(l) * l.q; }
+  function taxa() { return mesa.onde === 'entrega' && mesa.itens.length ? taxaEntrega : 0; }
+  function total() { return mesa.itens.reduce(function (s, l) { return s + valorLinha(l); }, 0) + taxa(); }
+  function quantos() { return mesa.itens.reduce(function (s, l) { return s + l.q; }, 0); }
+  function nomeLinha(l) { var p = produtos[l.p], v = p.variantes[l.v]; return p.nome + (v.tam ? ', ' + v.tam : ''); }
+  function detalhe(l) {
+    var p = produtos[l.p], d = [];
+    if (l.sabor !== undefined) d.push(p.sabores[l.sabor]);
+    if (l.sabores) d.push(l.sabores.map(function (i, n) { return n ? p.sabores[i].toLowerCase() : p.sabores[i]; }).join(', '));
+    if (l.borda) d.push('Borda: ' + bordas[l.borda].nome.toLowerCase());
+    if (l.extra) d.push(l.extra + (l.extra > 1 ? ' adicionais de sabor' : ' adicional de sabor'));
+    if (l.obs) d.push(l.obs);
+    return d.join('. ');
+  }
+  function mesmaLinha(a, b) {
+    var k = function (l) { return JSON.stringify([l.p, l.v, l.borda || 0, l.sabor, l.sabores, l.extra || 0, l.obs || '', l.quem || null, l.solta || 0]); };
+    return k(a) === k(b);
+  }
+  function poe(l) {
+    var igual = mesa.itens.filter(function (o) { return mesmaLinha(o, l); })[0];
+    if (igual) { igual.q += l.q; salvaMesa(); return igual; }
+    l.id = proximo();
+    mesa.itens.push(l);
+    salvaMesa();
+    return l;
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', iniciar);
-  } else {
-    iniciar();
+  var barra = $('#mesa-barra');
+  function atualizaBarra() {
+    var n = quantos();
+    barra.hidden = !n;
+    if (n) raiz.dataset.mesa = 'sim'; else delete raiz.dataset.mesa;
+    $('#barra-qtd').textContent = n ? '(' + n + ')' : '';
+    $('#barra-total').textContent = reais(total());
+    var conta = {};
+    mesa.itens.forEach(function (l) { var k = l.p + '/' + l.v; conta[k] = (conta[k] || 0) + l.q; });
+    Object.keys(produtos).forEach(function (id) {
+      produtos[id].variantes.forEach(function (v, i) {
+        var q = conta[id + '/' + i];
+        if (q) v.botao.dataset.q = q; else delete v.botao.dataset.q;
+      });
+    });
   }
+
+  /* ---------- folhas: abrem por cima e fecham também com o botão voltar do celular ---------- */
+  var pilha = [];
+  var aoAbrir = {}, aoFechar = {};
+  history.scrollRestoration = 'auto';
+  if (history.state && (history.state.folhas || history.state.busca)) history.replaceState(null, '');
+
+  function abre(id, troca) {
+    var d = document.getElementById(id);
+    if (d.open) return;
+    if (troca && pilha.length) tira(pilha.pop());
+    else { history.scrollRestoration = 'manual'; history.pushState({ folhas: pilha.length + 1 }, ''); }
+    pilha.push(d);
+    calaVoz();
+    someRecado();
+    if (aoAbrir[id]) aoAbrir[id]();
+    d.showModal();
+  }
+  function tira(d) { if (d.open) d.close(); if (aoFechar[d.id]) aoFechar[d.id](); }
+  var depois = null, aoVoltar = function () {};
+  function fecha(fim) { if (pilha.length) { depois = fim || null; history.back(); } else if (fim) fim(); }
+  window.addEventListener('popstate', function (e) {
+    var n = (e.state && e.state.folhas) || 0;
+    while (pilha.length > n) tira(pilha.pop());
+    if (!n && !(e.state && e.state.busca)) history.scrollRestoration = 'auto';
+    aoVoltar(e.state);
+    if (!depois && e.state && e.state.y !== undefined) { var y = e.state.y; setTimeout(function () { scrollTo({ top: y, behavior: 'instant' }); }, 0); }
+    if (depois) { var f = depois; depois = null; setTimeout(f, 0); }
+  });
+  $$('dialog').forEach(function (d) {
+    d.addEventListener('cancel', function (e) { e.preventDefault(); fecha(); });
+    d.addEventListener('close', function () { if (pilha.indexOf(d) >= 0) fecha(); });
+    d.addEventListener('mousedown', function (e) {
+      if (e.target !== d) return;
+      var r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) fecha();
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-abre]');
+    if (a) { abre(a.dataset.abre, !!a.closest('dialog') && a.dataset.troca !== 'nao'); return; }
+    var f = e.target.closest('[data-fecha]');
+    if (f) {
+      e.preventDefault();
+      var alvo = f.hash && $(f.hash);
+      fecha(alvo ? function () { if (location.hash === f.hash) alvo.scrollIntoView(); else { history.replaceState({ y: scrollY }, ''); location.hash = f.hash; } } : null);
+      return;
+    }
+    var t = e.target.closest('.toque');
+    if (t) toca(t);
+  });
+
+  /* ---------- recado curto depois de somar ---------- */
+  var recado = $('#recado'), relogioRecado, acoesRecado = [];
+  function mostraRecado(texto, acoes) {
+    clearTimeout(relogioRecado);
+    acoesRecado = acoes || [];
+    recado.innerHTML = '<span>' + esc(texto) + '</span>' + acoesRecado.map(function (a, i) { return '<button type="button" data-i="' + i + '">' + esc(a[0]) + '</button>'; }).join('');
+    (pilha[pilha.length - 1] || document.body).appendChild(recado);
+    recado.hidden = false;
+    relogioRecado = setTimeout(someRecado, 8000);
+  }
+  function someRecado() { clearTimeout(relogioRecado); recado.hidden = true; }
+  recado.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var f = acoesRecado[b.dataset.i][1];
+    someRecado();
+    f();
+  });
+
+  /* ---------- somar ---------- */
+  function toca(botao) {
+    var p = produtos[botao.dataset.produto], v = +botao.dataset.variante;
+    if (p.escolha) return abreOpcoes({ p: p.id, v: v, q: 1 }, null, botao);
+    confirmaSoma(poe({ p: p.id, v: v, q: 1 }), 1, botao);
+  }
+  function confirmaSoma(l, q, botao) {
+    voa(botao, reais(unidade(l) * q));
+    var acoes = [['Desfazer', function () { muda(l.id, -q); }]], p = produtos[l.p];
+    if (!p.escolha) acoes.unshift(['Editar', function () { abreOpcoes(l, l.id); }]);
+    mostraRecado(nomeLinha(l) + (l.sabor !== undefined ? ' de ' + p.sabores[l.sabor].toLowerCase() : '') + ' na mesa', acoes);
+  }
+  function muda(id, dif) {
+    var i = mesa.itens.findIndex(function (l) { return l.id === id; });
+    if (i < 0) return;
+    mesa.itens[i].q += dif;
+    if (mesa.itens[i].q <= 0) mesa.itens.splice(i, 1);
+    salvaMesa();
+  }
+  function voa(botao, texto) {
+    barra.classList.remove('pulou');
+    if (calmo() || !botao || !botao.animate) return;
+    var de = botao.getBoundingClientRect(), para = barra.getBoundingClientRect();
+    var s = document.createElement('span');
+    s.className = 'voa';
+    s.textContent = texto;
+    s.style.left = de.left + 'px';
+    s.style.top = de.top + 'px';
+    document.body.appendChild(s);
+    var x = para.left + 40 - de.left, y = para.top - de.top;
+    s.animate([
+      { transform: 'none' },
+      { transform: 'translate(' + x * 0.45 + 'px,' + (Math.min(0, y) - 60) + 'px) rotate(-8deg)', offset: 0.4 },
+      { transform: 'translate(' + x + 'px,' + y + 'px) scale(.4)', opacity: 0.6 }
+    ], { duration: 520, easing: 'cubic-bezier(.4,0,.4,1)' }).onfinish = function () { s.remove(); barra.classList.add('pulou'); };
+  }
+
+  /* ---------- folha de opções ---------- */
+  var form = $('#form-opcoes'), corpoOp = $('#corpo-opcoes'), op = null;
+  function pilulas(tipo, nome, lista, marcados) {
+    return '<div class="pilulas">' + lista.map(function (o, i) {
+      return '<label><input type="' + tipo + '" name="' + nome + '" value="' + i + '"' + (marcados.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + o + '</span></label>';
+    }).join('') + '</div>';
+  }
+  function abreOpcoes(l, editando, botao) {
+    var p = produtos[l.p], h = '';
+    op = { p: p, editando: editando, botao: botao, q: l.q, extra: l.extra || 0 };
+    $('#titulo-opcoes').textContent = p.nome;
+    if (p.variantes.length > 1) h += '<fieldset class="pergunta"><legend>Tamanho</legend>' + pilulas('radio', 'v', p.variantes.map(function (v) { return esc(v.tam) + ' <b>' + curto(v.valor) + '</b>'; }), [l.v]) + '</fieldset>';
+    if (p.escolha === 'sabor') h += '<fieldset class="pergunta"><legend>Sabor</legend>' + pilulas('radio', 'sabor', p.sabores.map(esc), l.sabor === undefined ? [] : [l.sabor]) + '</fieldset>';
+    if (p.escolha === 'sabores') h += '<fieldset class="pergunta"><legend>Sabores <small>' + p.inclusos + ' já estão no preço. Cada sabor a mais custa ' + reais(p.adicional) + '.</small></legend>' + pilulas('checkbox', 'sabores', p.sabores.map(esc), l.sabores || []) + '</fieldset>';
+    if (p.escolha === 'borda') h += '<fieldset class="pergunta"><legend>Borda</legend>' + pilulas('radio', 'borda', bordas.map(function (b, i) { return esc(b.nome) + (i ? ' <b>' + (b.valor ? '+ ' + curto(b.valor) : 'grátis') + '</b>' : ''); }), [l.borda || 0]) + '</fieldset>';
+    h += '<p class="falta" id="falta" role="alert" hidden></p>';
+    if (p.extra) h += '<div class="pergunta"><label id="r-extra">Adicional de sabor, ' + reais(p.extra) + ' cada</label>' + passo('extra', op.extra, 'adicional') + '</div>';
+    h += '<div class="pergunta"><label for="obs">Observação</label><input type="text" id="obs" maxlength="80" autocomplete="off" placeholder="' + exemplo(p) + '" value="' + esc(l.obs || '') + '"></div>';
+    h += '<div class="pergunta"><label>Quantidade</label>' + passo('q', op.q, 'unidade') + '</div>';
+    corpoOp.innerHTML = h;
+    contaOpcoes();
+    abre('opcoes');
+    corpoOp.scrollTop = 0;
+  }
+  function exemplo(p) {
+    var c = p.el.closest('.categoria').id;
+    if (c === 'sucos-vitaminas') return 'Ex.: sem açúcar';
+    if (c === 'refrigerantes-cervejas') return 'Ex.: qual refrigerante';
+    return p.extra ? 'Ex.: sem cebola, adicional de bacon' : 'Ex.: sem cebola';
+  }
+  function passo(nome, valor, oque) {
+    return '<div class="passo" data-passo="' + nome + '"><button type="button" data-dif="-1" aria-label="Menos ' + oque + '">' + icone('menos') + '</button><output aria-live="polite">' + valor + '</output><button type="button" data-dif="1" aria-label="Mais ' + oque + '">' + icone('mais') + '</button></div>';
+  }
+  function leOpcoes() {
+    var p = op.p, f = new FormData(form), l = { p: p.id, v: +(f.get('v') || 0), q: op.q };
+    if (p.escolha === 'borda') l.borda = +f.get('borda');
+    if (p.escolha === 'sabor' && f.get('sabor') !== null) l.sabor = +f.get('sabor');
+    if (p.escolha === 'sabores') l.sabores = f.getAll('sabores').map(Number);
+    if (op.extra) l.extra = op.extra;
+    var obs = $('#obs').value.trim();
+    if (obs) l.obs = obs;
+    return l;
+  }
+  function contaOpcoes() {
+    var l = leOpcoes();
+    $('#somar').textContent = (op.editando ? 'Salvar, ' : 'Somar na mesa, ') + reais(valorLinha(l));
+  }
+  corpoOp.addEventListener('change', function () { $('#falta').hidden = true; contaOpcoes(); });
+  corpoOp.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dif]');
+    if (!b) return;
+    var c = b.closest('[data-passo]'), n = c.dataset.passo;
+    op[n] = Math.min(30, Math.max(n === 'q' ? 1 : 0, op[n] + +b.dataset.dif));
+    $('output', c).textContent = op[n];
+    contaOpcoes();
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var l = leOpcoes(), falta = '';
+    if (op.p.escolha === 'sabor' && l.sabor === undefined) falta = 'Escolha um sabor.';
+    if (op.p.escolha === 'sabores' && !l.sabores.length) falta = 'Escolha pelo menos um sabor.';
+    if (falta) {
+      $('#falta').textContent = falta;
+      $('#falta').hidden = false;
+      $('#falta').scrollIntoView({ block: 'center' });
+      $('input', corpoOp).focus({ preventScroll: true });
+      return;
+    }
+    var o = op;
+    if (o.editando) {
+      var velho = mesa.itens.filter(function (x) { return x.id === o.editando; })[0];
+      if (velho) {
+        ['borda', 'sabor', 'sabores', 'extra', 'obs'].forEach(function (k) { delete velho[k]; });
+        Object.assign(velho, l);
+      }
+      salvaMesa();
+      desenhaMesa();
+      fecha();
+    } else {
+      var posta = poe(l);
+      fecha(function () { confirmaSoma(posta, l.q, o.botao); });
+    }
+  });
+
+  /* ---------- minha mesa ---------- */
+  var painelP = $('#painel-pedido'), painelD = $('#painel-dividir'), peMesa = $('#pe-mesa'), aba = 'pedido';
+  function nomePessoa(p) { return p.nome || 'Pessoa ' + (mesa.pessoas.indexOf(p) + 1); }
+  function poePessoa() { mesa.pessoas.push({ id: proximo(), nome: '' }); }
+  function comeu(l, p) { return !l.quem || l.quem.indexOf(p.id) >= 0; }
+
+  /* Divide em centavos e entrega as sobras a quem tem a maior fração, para a soma bater com o total. */
+  function divide() {
+    var partes = mesa.pessoas.map(function () { return 0; }), solto = 0;
+    mesa.itens.forEach(function (l) {
+      var quem = mesa.pessoas.map(function (p, i) { return comeu(l, p) ? i : -1; }).filter(function (i) { return i >= 0; });
+      if (!quem.length) { solto += valorLinha(l); return; }
+      quem.forEach(function (i) { partes[i] += valorLinha(l) / quem.length; });
+    });
+    partes = partes.map(function (v) { return v + taxa() / partes.length; });
+    var inteiros = partes.map(function (v) { return Math.floor(v + 1e-6); });
+    var sobra = total() - solto - inteiros.reduce(function (a, b) { return a + b; }, 0);
+    partes.map(function (v, i) { return [v - inteiros[i], i]; }).sort(function (a, b) { return b[0] - a[0]; })
+      .slice(0, Math.max(0, Math.round(sobra))).forEach(function (x) { inteiros[x[1]]++; });
+    return { valores: inteiros, solto: solto };
+  }
+
+  function desenhaPessoas() {
+    if (!mesa.pessoas.length) { poePessoa(); poePessoa(); }
+    return '<h3 class="sub">Quem está na mesa?</h3><p>Escreva os nomes, se quiser.</p><div class="pessoas">' +
+        mesa.pessoas.map(function (p, i) {
+          return '<div class="pessoa"><label class="oculto" for="pes-' + p.id + '">Nome da pessoa ' + (i + 1) + '</label><input id="pes-' + p.id + '" data-pessoa="' + p.id + '" data-foco="pes-' + p.id + '" maxlength="18" autocomplete="off" placeholder="Pessoa ' + (i + 1) + '" value="' + esc(p.nome) + '">' +
+            (mesa.pessoas.length > 1 ? '<button class="botao-ic" type="button" data-acao="tira-pessoa" data-id="' + p.id + '" aria-label="Tirar ' + esc(nomePessoa(p)) + '">' + icone('fechar') + '</button>' : '') + '</div>';
+        }).join('') + '</div><p><button class="link" type="button" data-acao="poe-pessoa" data-foco="poe-pessoa">Mais uma pessoa</button></p>';
+  }
+  function poeFoco(foco) { if (foco) { var f = $('#mesa [data-foco="' + foco + '"]'); if (f) f.focus({ preventScroll: true }); } }
+  function desenhaMesa() {
+    var foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.foco : null;
+    var vazia = !mesa.itens.length;
+    $$('#mesa [role="tab"]').forEach(function (t) {
+      var sim = t.id === 'aba-' + aba;
+      t.setAttribute('aria-selected', sim);
+      t.tabIndex = sim ? 0 : -1;
+    });
+    painelP.hidden = aba !== 'pedido';
+    painelD.hidden = aba !== 'dividir';
+    var nada = '<div class="vazia"><img src="assets/img/mascote.webp" width="640" height="561" alt=""><p><strong>A mesa está vazia</strong>Toque nos preços do cardápio e tudo aparece aqui, somado. Depois dá para marcar quem comeu o quê e ver quanto fica para cada um.</p></div>';
+    if (vazia) { painelP.innerHTML = nada; painelD.innerHTML = desenhaPessoas() + '<p>Quando tiver item na mesa, aqui você marca quem comeu o quê.</p>'; poeFoco(foco); peMesa.innerHTML = '<button class="botao botao--forte botao--largo" type="button" data-acao="cardapio">Ver o cardápio</button>'; return; }
+
+    painelP.innerHTML = '<fieldset class="pergunta"><legend>Onde vai comer?</legend>' +
+      '<div class="pilulas">' + [['mesa', 'Aqui'], ['retirada', 'Vou retirar'], ['entrega', 'Entrega <b>+ ' + curto(taxaEntrega) + '</b>']].map(function (o) {
+        return '<label><input type="radio" name="onde" value="' + o[0] + '" data-foco="onde-' + o[0] + '"' + (mesa.onde === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
+      }).join('') + '</div></fieldset><ul>' +
+      mesa.itens.map(function (l) {
+        var d = detalhe(l), n = esc(nomeLinha(l));
+        return '<li class="linha"><div class="linha__cima"><div><p class="linha__nome">' + n + '</p>' + (d ? '<p class="linha__desc">' + esc(d) + '</p>' : '') + '</div><span class="linha__valor">' + reais(valorLinha(l)) + '</span></div>' +
+          '<div class="linha__baixo"><div class="passo"><button type="button" data-acao="menos" data-id="' + l.id + '" data-foco="menos-' + l.id + '" aria-label="' + (l.q > 1 ? 'Tirar um: ' : 'Tirar da mesa: ') + n + '">' + icone(l.q > 1 ? 'menos' : 'lixo') + '</button><output>' + l.q + '</output><button type="button" data-acao="mais" data-id="' + l.id + '" data-foco="mais-' + l.id + '" aria-label="Mais um: ' + n + '">' + icone('mais') + '</button></div>' +
+          '<button class="link" type="button" data-acao="editar" data-id="' + l.id + '" data-foco="editar-' + l.id + '" aria-label="Editar ' + n + '">Editar</button></div></li>';
+      }).join('') + '</ul><p><button class="link" type="button" data-acao="limpar">Limpar a mesa</button></p>';
+
+    if (aba === 'pedido') {
+      peMesa.innerHTML = '<p class="total"><span>Total' + (taxa() ? ' com entrega' : '') + '</span><b>' + reais(total()) + '</b></p><button class="botao botao--forte botao--largo" type="button" data-abre="comanda" data-troca="nao">Mostrar ao atendente</button>';
+    } else {
+      painelD.innerHTML = desenhaPessoas() +
+        '<h3 class="sub">Quem comeu o quê?</h3><p>Todo mundo já está marcado em tudo. Toque no nome para tirar quem não comeu.</p><ul id="quem"></ul><h3 class="sub">Cada um paga</h3><div id="conta"></div>';
+      desenhaQuem();
+      desenhaConta();
+      peMesa.innerHTML = '<button class="botao botao--forte botao--largo" type="button" data-acao="copiar-divisao">Copiar a divisão</button>';
+    }
+    poeFoco(foco);
+  }
+  function rotuloTodos(l) { return l.quem ? 'Marcar todos' : 'Desmarcar todos'; }
+  function semDono(l) { return '<p class="falta" data-semdono' + (l.quem && !l.quem.length ? '' : ' hidden') + '>Ninguém marcado. Quem comeu?</p>'; }
+  function desenhaQuem() {
+    $('#quem').innerHTML = mesa.itens.map(function (l) {
+      var d = detalhe(l);
+      return '<li class="linha" data-l="' + l.id + '"><div class="linha__cima"><div><p class="linha__nome">' + (l.q > 1 ? l.q + 'x ' : '') + esc(nomeLinha(l)) + '</p>' + (d ? '<p class="linha__desc">' + esc(d) + '</p>' : '') + '</div><span class="linha__valor">' + reais(valorLinha(l)) + '</span></div>' +
+        '<div class="pilulas" role="group" aria-label="Quem comeu ' + esc(nomeLinha(l)) + '">' + mesa.pessoas.map(function (p) {
+          return '<label><input type="checkbox" data-linha="' + l.id + '" value="' + p.id + '"' + (comeu(l, p) ? ' checked' : '') + '><span>' + esc(nomePessoa(p)) + '</span></label>';
+        }).join('') + '</div><div class="linha__baixo"><button class="link" type="button" data-acao="todos" data-id="' + l.id + '">' + rotuloTodos(l) + '</button>' + (l.q > 1 ? '<button class="link" type="button" data-acao="separar" data-id="' + l.id + '">Separar um por um</button>' : '') + '</div>' + semDono(l) + '</li>';
+    }).join('');
+  }
+  function desenhaConta() {
+    var r = divide();
+    $('#conta').innerHTML = '<ul class="conta" aria-live="polite">' + mesa.pessoas.map(function (p, i) { return '<li><span>' + esc(nomePessoa(p)) + '</span><b>' + reais(r.valores[i]) + '</b></li>'; }).join('') +
+      '<li class="conta__total"><span>Total' + (taxa() ? ' com entrega' : '') + '</span><b>' + reais(total()) + '</b></li></ul>' +
+      (r.solto ? '<p class="falta">Falta dividir ' + reais(r.solto) + '. Tem item sem ninguém marcado.</p>' : '');
+  }
+  aoAbrir.mesa = function () { desenhaMesa(); painelP.scrollTop = 0; };
+  aoFechar.comanda = function () {};
+
+  $('#mesa').addEventListener('click', function (e) {
+    var t = e.target.closest('[role="tab"]');
+    if (t) { aba = t.id.slice(4); desenhaMesa(); return; }
+    var b = e.target.closest('[data-acao]');
+    if (!b) return;
+    var id = +b.dataset.id, l = mesa.itens.filter(function (x) { return x.id === id; })[0], antes = JSON.stringify(mesa);
+    var desfaz = ['Desfazer', function () { mesa = JSON.parse(antes); salvaMesa(); desenhaMesa(); }];
+    switch (b.dataset.acao) {
+      case 'mais': muda(id, 1); break;
+      case 'menos':
+        muda(id, -1);
+        if (l.q <= 0) mostraRecado(nomeLinha(l) + ' saiu da mesa', [desfaz]);
+        break;
+      case 'editar': abreOpcoes(l, id); return;
+      case 'limpar':
+        if (!b.dataset.certeza) { b.dataset.certeza = 1; b.textContent = 'Toque de novo para tirar tudo'; return; }
+        mesa.itens = []; salvaMesa(); mostraRecado('Mesa limpa', [desfaz]); break;
+      case 'separar':
+        var i = mesa.itens.indexOf(l), soltas = [];
+        for (var k = 0; k < l.q; k++) { var c = JSON.parse(JSON.stringify(l)); c.id = proximo(); c.q = 1; c.solta = c.id; soltas.push(c); }
+        mesa.itens.splice.apply(mesa.itens, [i, 1].concat(soltas));
+        salvaMesa();
+        break;
+      case 'todos':
+        if (l.quem) delete l.quem; else l.quem = [];
+        salvaMesa();
+        desenhaQuem();
+        desenhaConta();
+        $('[data-l="' + id + '"] [data-acao="todos"]').focus({ preventScroll: true });
+        return;
+      case 'poe-pessoa': poePessoa(); salvaMesa(); desenhaMesa(); $('.pessoa:last-child input', painelD).focus(); return;
+      case 'tira-pessoa':
+        mesa.pessoas = mesa.pessoas.filter(function (p) { return p.id !== id; });
+        mesa.itens.forEach(function (x) { if (x.quem) x.quem = x.quem.filter(function (q) { return q !== id; }); });
+        salvaMesa();
+        break;
+      case 'copiar-divisao':
+        var r = divide();
+        copia('Conta da Lanche Bem (simulação)\n' + mesa.pessoas.map(function (p, n) { return nomePessoa(p) + ': ' + reais(r.valores[n]); }).join('\n') + (r.solto ? '\nFalta dividir: ' + reais(r.solto) : '') + '\nTotal: ' + reais(total()), r.solto ? 'Copiado, mas falta dividir ' + reais(r.solto) : '');
+        return;
+      case 'cardapio': fecha(function () { $('#cardapio').scrollIntoView(); }); return;
+    }
+    desenhaMesa();
+  });
+  $('#mesa .abas').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    aba = aba === 'pedido' ? 'dividir' : 'pedido';
+    desenhaMesa();
+    $('#aba-' + aba).focus();
+  });
+  $('#mesa').addEventListener('change', function (e) {
+    var a = e.target;
+    if (a.name === 'onde') { mesa.onde = a.value; salvaMesa(); desenhaMesa(); }
+    if (a.dataset.linha) {
+      var l = mesa.itens.filter(function (x) { return x.id === +a.dataset.linha; })[0];
+      l.quem = $$('input[data-linha="' + l.id + '"]:checked').map(function (x) { return +x.value; });
+      if (l.quem.length === mesa.pessoas.length) delete l.quem;
+      var li = a.closest('.linha');
+      $('[data-semdono]', li).hidden = !(l.quem && !l.quem.length);
+      $('[data-acao="todos"]', li).textContent = rotuloTodos(l);
+      salvaMesa();
+      desenhaConta();
+    }
+  });
+  $('#mesa').addEventListener('input', function (e) {
+    if (!e.target.dataset.pessoa) return;
+    mesa.pessoas.filter(function (p) { return p.id === +e.target.dataset.pessoa; })[0].nome = e.target.value.trim();
+    salvaMesa();
+    if (!mesa.itens.length) return;
+    desenhaQuem();
+    desenhaConta();
+  });
+
+  function juntas() {
+    var saida = [];
+    mesa.itens.forEach(function (l) {
+      var k = nomeLinha(l) + '|' + detalhe(l), j = saida.filter(function (x) { return x.k === k; })[0];
+      if (j) j.q += l.q; else saida.push({ k: k, q: l.q, l: l });
+    });
+    return saida;
+  }
+  aoAbrir.comanda = function () {
+    var onde = { mesa: 'Para comer aqui', retirada: 'Para retirar', entrega: 'Para entregar' }[mesa.onde];
+    $('#corpo-comanda').innerHTML = '<p class="comanda__onde">' + onde + '</p><ul>' +
+      juntas().map(function (j) { var l = j.l, d = detalhe(l); return '<li class="item-c"><b>' + j.q + 'x</b><div><strong>' + esc(nomeLinha(l)) + '</strong>' + (d ? '<small>' + esc(d) + '</small>' : '') + '</div></li>'; }).join('') +
+      '</ul><p class="total"><span>Total' + (taxa() ? ' com entrega' : '') + '</span><b>' + reais(total()) + '</b></p><p class="simulacao" style="margin:1.2rem 0 0">Ainda não foi pedido. Confirme com o atendente.</p>';
+  };
+  $('#copiar').addEventListener('click', function () {
+    copia('Lanche Bem (simulação, ainda não pedido)\n' + juntas().map(function (j) { var l = j.l, d = detalhe(l); return j.q + 'x ' + nomeLinha(l) + (d ? ' (' + d + ')' : ''); }).join('\n') + '\nTotal: ' + reais(total()));
+  });
+  function copia(texto, aviso) {
+    texto = texto.replace(/\u00a0/g, ' ');
+    function ok() { mostraRecado(aviso || 'Copiado'); }
+    function velho() {
+      var t = document.createElement('textarea');
+      t.value = texto;
+      (pilha[pilha.length - 1] || document.body).appendChild(t);
+      t.select();
+      var foi = false;
+      try { foi = document.execCommand('copy'); } catch (e) {}
+      t.remove();
+      if (foi) ok(); else mostraRecado('Este navegador não deixou copiar');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, velho); else velho();
+  }
+
+  /* ---------- ajustes ---------- */
+  var ajustes = busca('ajustes') || {};
+  function aplicaAjustes() {
+    function liga(nome, valor) { if (valor) raiz.dataset[nome] = valor; else delete raiz.dataset[nome]; }
+    var semMovimento = ajustes.calmo === undefined ? matchMedia('(prefers-reduced-motion: reduce)').matches : ajustes.calmo;
+    liga('tema', ajustes.tema === 'escuro' && 'escuro');
+    liga('contraste', ajustes.contraste && 'alto');
+    liga('letra', ajustes.letra);
+    liga('movimento', semMovimento && 'menos');
+    liga('voz', ajustes.voz && 'sim');
+    $$('[data-ajuste]').forEach(function (c) {
+      c.checked = { tema: ajustes.tema === 'escuro', contraste: !!ajustes.contraste, calmo: semMovimento, voz: !!ajustes.voz }[c.dataset.ajuste];
+    });
+    $$('input[name="letra"]').forEach(function (r) { r.checked = r.value === String(ajustes.letra || 0); });
+    $('meta[name="theme-color"]').content = ajustes.contraste ? '#FFFFFF' : '#FFF6E0';
+  }
+  document.addEventListener('change', function (e) {
+    var a = e.target.dataset.ajuste;
+    if (a) ajustes[a] = a === 'tema' ? (e.target.checked ? 'escuro' : 'claro') : e.target.checked;
+    else if (e.target.name === 'letra') ajustes.letra = +e.target.value;
+    else return;
+    guarda('ajustes', ajustes);
+    aplicaAjustes();
+    if (a === 'voz') { if (ajustes.voz) testaVoz(); else { calaVoz(); $('#voz-aviso').hidden = true; } }
+    if (a === 'calmo') moveHero();
+  });
+
+  /* ---------- leitura em voz alta ---------- */
+  var fala = window.speechSynthesis, falando = null;
+  function vozBR() {
+    var vs = fala ? fala.getVoices() : [];
+    return vs.filter(function (v) { return /^pt[-_]BR/i.test(v.lang); })[0] || vs.filter(function (v) { return /^pt/i.test(v.lang); })[0];
+  }
+  function testaVoz() {
+    var av = $('#voz-aviso');
+    if (!fala) { av.textContent = 'Este navegador não tem leitura em voz alta.'; av.hidden = false; return; }
+    setTimeout(function () {
+      av.hidden = !!vozBR() || !fala.getVoices().length;
+      av.textContent = 'Este aparelho não tem voz em português instalada. A leitura pode sair com sotaque.';
+    }, 400);
+  }
+  function dinheiroFalado(c) {
+    var r = Math.floor(c / 100), m = c % 100;
+    return r + (r === 1 ? ' real' : ' reais') + (m ? ' e ' + m + ' centavos' : '');
+  }
+  function textoDoItem(el) {
+    var t = $('.item__nome', el).textContent + '. ', d = $('.item__desc', el), p = produtos[el.id];
+    if (d) t += d.textContent + '. ';
+    if (p) t += p.variantes.map(function (v) { return ({ P: 'Pequena', M: 'Média', G: 'Grande' }[v.tam] || v.tam) + ' ' + dinheiroFalado(v.valor); }).join(', ');
+    else { var v = $('.preco__valor', el); t += v ? dinheiroFalado(centavos(v.textContent)) : $('.preco', el).textContent; }
+    return t;
+  }
+  function calaVoz() {
+    if (!falando) return;
+    var f = falando;
+    falando = null;
+    fala.cancel();
+    f.botao.innerHTML = icone('som') + 'Ouvir';
+    $$('.lendo').forEach(function (x) { x.classList.remove('lendo'); });
+  }
+  function le(botao, partes) {
+    var eraEste = falando && falando.botao === botao;
+    calaVoz();
+    if (eraEste || !fala) return;
+    var eu = falando = { botao: botao }, i = 0, voz = vozBR();
+    botao.innerHTML = icone('parar') + 'Parar';
+    (function segue() {
+      if (falando !== eu) return;
+      $$('.lendo').forEach(function (x) { x.classList.remove('lendo'); });
+      if (i >= partes.length) { calaVoz(); return; }
+      var parte = partes[i++], u = new SpeechSynthesisUtterance(parte.texto);
+      u.lang = 'pt-BR';
+      if (voz) u.voice = voz;
+      u.rate = 0.95;
+      u.onend = u.onerror = segue;
+      if (parte.el) { parte.el.classList.add('lendo'); parte.el.scrollIntoView({ block: 'center', behavior: calmo() ? 'auto' : 'smooth' }); }
+      fala.speak(u);
+    })();
+  }
+  $$('.categoria').forEach(function (c) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ouvir';
+    b.innerHTML = icone('som') + 'Ouvir';
+    b.setAttribute('aria-describedby', $('h3', c).id);
+    $('.categoria__topo', c).appendChild(b);
+    b.addEventListener('click', function () {
+      le(b, [{ texto: $('h3', c).textContent }].concat($$('.item', c).filter(function (i) { return !i.hidden; }).map(function (i) { return { el: i, texto: textoDoItem(i) }; })));
+    });
+  });
+  if (fala) window.addEventListener('pagehide', function () { fala.cancel(); });
+
+  /* ---------- busca ---------- */
+  var caixaBusca = $('#busca'), campo = $('#campo-busca'), abreBusca = $('#abre-busca'), avisoBusca = $('#busca-aviso');
+  var VAZIAS = /^(d[eoa]s?|com|e|o|a|os|as|um|uma|no|na)$/;
+  var OUTRO_NOME = { coca: 'refrigerante', cola: 'refrigerante', guarana: 'refrigerante', fanta: 'refrigerante', refri: 'refrigerante', soda: 'refrigerante', latinha: 'lata', mucarela: 'mussarela', mozarela: 'mussarela', mozzarella: 'mussarela', medio: 'media', pequeno: 'pequena', promocao: 'promocion', promo: 'promocion', hamburger: 'hamburguer', burger: 'burg', queijos: 'queijo' };
+  function palavras(t) { return semAcento(t).replace(/-/g, ' ').split(/[^a-z0-9]+/).filter(Boolean); }
+  var alvos = $$('#lista-cardapio .item').map(function (el) {
+    var c = el.closest('.categoria');
+    var tamanhos = $$('.preco__tam', el).map(function (t) { return ({ P: 'pequena', M: 'media', G: 'grande' }[t.textContent]) || t.textContent; }).join(' ');
+    var t = [$('.item__nome', el).textContent, el.dataset.nome || '', ($('.item__desc', el) || {}).textContent || '', tamanhos].join(' ');
+    var g = $('h3', c).textContent + ' ' + $('.categorias a[href="#' + c.id + '"]').textContent;
+    function junto(x) { return palavras(x).join(' ') + ' ' + semAcento(x).replace(/[^a-z0-9 ]/g, ''); }
+    return { el: el, palavras: palavras(t + ' ' + g), texto: junto(t), geral: junto(t + ' ' + g) };
+  });
+  /* Aceita uma letra trocada, sobrando ou faltando em palavras de 5 letras ou mais: "calabreza". */
+  function parecida(a, b) {
+    if (a.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, erros = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++erros > 1) return false;
+      if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+    }
+    return erros + (a.length - i) + (b.length - j) <= 1;
+  }
+  function filtra() {
+    var digitado = campo.value.trim(), n = 0, uteis = 0;
+    var q = palavras(digitado).filter(function (p) { return !VAZIAS.test(p); }).map(function (p) { return OUTRO_NOME[p] || p; });
+    function procura(onde, folga) {
+      n = uteis = 0;
+      alvos.forEach(function (a) {
+        var sim = q.every(function (p) { return a[onde].indexOf(p) >= 0 || (folga && a.palavras.some(function (w) { return parecida(p, w); })); });
+        a.el.hidden = !sim;
+        if (sim) { n++; if (a.el.querySelector('.toque, .promo__aviso') || !a.el.hasAttribute('data-info')) uteis++; }
+      });
+    }
+    procura('texto');
+    if (!uteis) procura('geral');
+    if (!n) procura('geral', true);
+    $$('.categoria').forEach(function (c) { c.hidden = !$('.item:not([hidden])', c); });
+    $('#cardapio').classList.toggle('buscando', !!q.length);
+    avisoBusca.textContent = !q.length ? '' : n ? n + (n > 1 ? ' itens com ' : ' item com ') + '"' + digitado + '"' : 'Nada com "' + digitado + '". Tente só o nome ou um ingrediente, como bacon, laranja ou lata.';
+    if (q.length) scrollTo({ top: avisoBusca.getBoundingClientRect().top + scrollY - $('.barra').getBoundingClientRect().height - ($('.topo').getBoundingClientRect().bottom > 0 ? $('.topo').offsetHeight : 0), behavior: 'instant' });
+    marcaCategoria();
+  }
+  var antesDaBusca = 0;
+  function mostraBusca(sim) {
+    if (sim) { antesDaBusca = scrollY; history.scrollRestoration = 'manual'; history.pushState({ busca: 1 }, ''); }
+    caixaBusca.hidden = !sim;
+    abreBusca.setAttribute('aria-expanded', sim);
+    if (sim) campo.focus({ preventScroll: true }); else { campo.value = ''; filtra(); }
+  }
+  function saiDaBusca() {
+    mostraBusca(false);
+    history.scrollRestoration = 'auto';
+    scrollTo({ top: antesDaBusca, behavior: 'instant' });
+    abreBusca.focus({ preventScroll: true });
+  }
+  aoVoltar = function (estado) { if (!caixaBusca.hidden && !(estado && (estado.busca || estado.folhas))) saiDaBusca(); };
+  function fechaBusca() { if (history.state && history.state.busca) history.back(); else saiDaBusca(); }
+  abreBusca.addEventListener('click', function () { if (caixaBusca.hidden) mostraBusca(true); else fechaBusca(); });
+  $('#fecha-busca').addEventListener('click', fechaBusca);
+  campo.addEventListener('input', filtra);
+  campo.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); fechaBusca(); } if (e.key === 'Enter') campo.blur(); });
+
+  /* ---------- rolagem: categoria atual e movimento da caixa ---------- */
+  var links = $$('.categorias a'), trilho = $('.categorias'), atual = null;
+  var secoes = links.map(function (a) { return $(a.hash); });
+  links.forEach(function (a) { a.addEventListener('click', function () { if (!caixaBusca.hidden) mostraBusca(false); }); });
+  function marcaCategoria() {
+    var linha = $('.barra').getBoundingClientRect().bottom + 60, achou = null;
+    secoes.forEach(function (s, i) { if (!s.hidden && s.getBoundingClientRect().top <= linha) achou = links[i]; });
+    if ($('#cardapio').classList.contains('buscando')) achou = null;
+    if ($('#lista-cardapio').getBoundingClientRect().bottom < linha) achou = null;
+    if (achou === atual) return;
+    if (atual) atual.removeAttribute('aria-current');
+    atual = achou;
+    if (!atual) return;
+    atual.setAttribute('aria-current', 'true');
+    trilho.scrollTo({ left: atual.offsetLeft - trilho.clientWidth / 2 + atual.offsetWidth / 2, behavior: calmo() ? 'auto' : 'smooth' });
+  }
+
+  var hero = $('.hero'), cena = $('#cena'), caixa = $('.caixa:not(.caixa--tampa)'), queijo = $('.hero__queijo');
+  var giro = 0, inclina = 0, alvoGiro = 0, alvoInclina = 0, sensor = 0, arrasta = null, rodando = false;
+  function moveHero() {
+    if (calmo()) { cena.removeAttribute('style'); queijo.removeAttribute('style'); return; }
+    var p = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight * 0.85)));
+    cena.style.setProperty('--dz', (giro + sensor + p * 38).toFixed(2) + 'deg');
+    cena.style.setProperty('--dx', (inclina - p * 26).toFixed(2) + 'deg');
+    cena.style.setProperty('--zoom', (1 + p * 0.16).toFixed(3));
+    queijo.style.setProperty('--pinga', (1 + p * 0.55).toFixed(3));
+  }
+  function volta() {
+    if (arrasta) { rodando = false; return; }
+    giro += (alvoGiro - giro) * 0.09;
+    inclina += (alvoInclina - inclina) * 0.09;
+    moveHero();
+    if (Math.abs(giro) + Math.abs(inclina) > 0.1) requestAnimationFrame(volta); else { giro = inclina = 0; rodando = false; moveHero(); }
+  }
+  cena.addEventListener('pointerdown', function (e) { if (calmo()) return; arrasta = { x: e.clientX, y: e.clientY, g: giro, i: inclina, andou: 0 }; });
+  addEventListener('pointermove', function (e) {
+    if (!arrasta) return;
+    var dx = e.clientX - arrasta.x, dy = e.clientY - arrasta.y;
+    arrasta.andou = Math.max(arrasta.andou, Math.abs(dx) + Math.abs(dy));
+    giro = arrasta.g - dx * 0.45;
+    if (e.pointerType === 'mouse') inclina = Math.max(-34, Math.min(16, arrasta.i - dy * 0.25));
+    moveHero();
+  });
+  function solta() {
+    if (!arrasta) return;
+    var toque = arrasta.andou < 8;
+    arrasta = null;
+    if (toque) { caixa.classList.remove('acena'); void caixa.offsetWidth; caixa.classList.add('acena'); }
+    if (!rodando) { rodando = true; requestAnimationFrame(volta); }
+  }
+  addEventListener('pointerup', solta);
+  addEventListener('pointercancel', solta);
+  /* Inclinar o celular mexe a caixa de leve. No iPhone isso pede permissão, então lá fica só o dedo. */
+  if (window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission) {
+    addEventListener('deviceorientation', function (e) {
+      if (e.gamma === null || calmo() || scrollY > hero.offsetHeight) return;
+      sensor += (Math.max(-14, Math.min(14, -e.gamma * 0.45)) - sensor) * 0.12;
+      if (!rodando && !arrasta) moveHero();
+    });
+  }
+
+  var pediu = false;
+  function aoRolar() {
+    if (pediu) return;
+    pediu = true;
+    requestAnimationFrame(function () { pediu = false; marcaCategoria(); if (scrollY < hero.offsetHeight + 200) moveHero(); });
+  }
+  addEventListener('scroll', aoRolar, { passive: true });
+  addEventListener('resize', aoRolar);
+
+  /* ---------- joguinho: o arquivo só baixa quando alguém abre ---------- */
+  var jogoPronto = null;
+  function recordeFora() {
+    var r = busca('recorde'), el = $('#recorde-fora');
+    el.hidden = !r;
+    if (r) el.textContent = 'Seu recorde neste celular: ' + r + (r > 1 ? ' caixas' : ' caixa');
+  }
+  aoAbrir.jogo = function () {
+    function inicia() { window.LancheBemJogo.abre($('#jogo-area'), { calmo: calmo, busca: busca, guarda: guarda, esc: esc, pedeNomes: function () { aba = 'dividir'; abre('mesa', true); }, nomes: function () { return mesa.pessoas.filter(function (p) { return p.nome; }).map(function (p) { return p.nome; }); } }); }
+    if (window.LancheBemJogo) { requestAnimationFrame(inicia); return; }
+    if (jogoPronto) return;
+    var s = jogoPronto = document.createElement('script');
+    s.src = 'jogo.js?v=11';
+    s.onload = inicia;
+    s.onerror = function () { jogoPronto = null; s.remove(); $('#jogo-area').innerHTML = '<div class="jogo__tela"><h3>O jogo não carregou</h3><p>Confira a internet, feche e abra de novo.</p></div>'; };
+    document.head.appendChild(s);
+  };
+  aoFechar.jogo = function () { if (window.LancheBemJogo) window.LancheBemJogo.fecha(); recordeFora(); };
+
+  aplicaAjustes();
+  atualizaBarra();
+  recordeFora();
+  marcaCategoria();
+  moveHero();
 })();

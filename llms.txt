@@ -1,0 +1,79 @@
+# Lanchonete e Pizzaria Lanche Bem
+
+> Pizzaria e lanchonete em Parelhas, Rio Grande do Norte (RN), no Centro da cidade. Pizza grande a partir de R$ 28 (promocional) e pizza pequena a partir de R$ 22. Serve também sanduíches, tapiocas, cuscuz recheado, sucos, vitaminas e bebidas. Come no local, retira na loja ou recebe em casa.
+
+- Endereço: Professor Aprígio, 176, Centro, Parelhas/RN
+- Horário: de terça a domingo, das 17h às 22h. Não abre na segunda-feira.
+- Pedidos pelo WhatsApp: (84) 99964-2076, https://wa.me/5584999642076
+- Entrega: taxa de R$ 3,00
+- Pagamento: todos os cartões e Pix
+- Instagram: https://www.instagram.com/lanchebem._/
+- Site com o cardápio: https://macedev-br.github.io/lanchebem/
+
+O site não recebe pedidos. Ele mostra o cardápio, soma uma simulação e divide a conta. Para pedir, fale com o atendente ou use o WhatsApp.
+
+## Pizzas tradicionais
+
+- Mista: P R$ 22, M R$ 28, G R$ 34. Presunto, milho, orégano, mussarela, azeitona e tomate
+- Calabresa: P R$ 22, M R$ 28, G R$ 34. Calabresa, milho, orégano, mussarela, azeitona e tomate
+- Frango: P R$ 22, M R$ 28, G R$ 34. Frango, milho, orégano, mussarela, azeitona e tomate
+- Portuguesa: P R$ 22, M R$ 28, G R$ 34. Presunto, ovo, cebola, milho, orégano, mussarela, azeitona e tomate
+- 4 queijos: P R$ 22, M R$ 28, G R$ 34. Mussarela, parmesão, cheddar, catupiry, milho, orégano, azeitona e tomate
+- Bacon: P R$ 30, M R$ 35, G R$ 40. Bacon, milho, orégano, mussarela, azeitona e tomate
+- Carne: P R$ 30, M R$ 35, G R$ 40. Carne de sol assada, milho, orégano, mussarela, azeitona e tomate
+
+## Pizzas promocionais
+
+- Pizza grande: R$ 28. Frango 3 queijos, presunto ou calabresa. Tamanho G. Não acompanha mussarela e azeitona.
+- Mini pizza: R$ 5
+- Fatia de pizza: Consultar
+
+## Bordas
+
+- Catupiry ou cheddar: Grátis
+- Patê de frango: R$ 4
+- Chocolate ao leite: R$ 4
+- Chocolate branco: R$ 6
+
+## Sanduíches
+
+- X-frango: R$ 12. Frango desfiado, queijo e salada
+- X-carne: R$ 12. Carne de sol moída, queijo e salada
+- X-burguer: R$ 12. Hambúrguer, queijo e salada
+- Eggs burger: R$ 12. Hambúrguer, queijo, ovo e salada
+- Americano: R$ 15. Pão de forma, 2 ovos, 2 fatias de presunto, 2 fatias de queijo e salada
+- Misto: R$ 10. Pão de forma, presunto, queijo e salada
+- Completo: R$ 14. Presunto, queijo, ovo, hambúrguer e salada
+- Tropical: R$ 12. Presunto, queijo, hambúrguer e salada
+- Tendudo: R$ 18. Ovo, presunto, salsicha, hambúrguer, bacon, queijo e salada
+- Bauru: R$ 12. Presunto, queijo, ovo e salada
+- X-calabresa: R$ 12. Queijo, calabresa acebolada e salada
+- X-bacon: R$ 12. Queijo, bacon e salada
+- Hambúrguer: R$ 8. Hambúrguer e salada
+- Torrada: R$ 6. Pão de forma e queijo
+- Adicional de sabor: R$ 2. Em qualquer sanduíche
+
+## Tapiocas, cuscuz e café
+
+- Tapioca, 2 sabores: R$ 5. Catupiry, cheddar, bacon, mussarela, frango, carne de sol, calabresa, presunto, salsicha, ovo, brigadeiro, banana com leite condensado ou coco
+- Tapioca, sabor adicional: R$ 1,50
+- Tapioca rendada: R$ 7. Queijo coalho na massa
+- Cuscuz recheado, 2 sabores: R$ 10. Acompanha tomate, cebola e mussarela
+- Cuscuz, sabor adicional: R$ 2. Catupiry, cheddar, bacon, frango, carne de sol, calabresa, presunto, salsicha, ovo ou coco
+- Crepioca: R$ 7. Ovo na massa
+- Café coado, xícara pequena: R$ 2
+- Café coado, xícara grande: R$ 3
+
+## Sucos e vitaminas
+
+- Sucos: 300 ml R$ 5, Jarra 1 L R$ 14. Abacaxi, limão, acerola, manga, caju, maracujá, goiaba, tamarindo, graviola, cajá ou uva
+- Suco de laranja: 300 ml R$ 6, Jarra 1 L R$ 16
+- Vitaminas: 300 ml R$ 6, Jarra 1 L R$ 16. Abacate, graviola, banana, mamão, goiaba ou uva
+
+## Refrigerantes e cervejas
+
+- Indaiá, 250 ml: R$ 3
+- Lata, 350 ml: R$ 6
+- 1 litro: R$ 10
+- 2 litros: R$ 15
+- Cervejas: Consultar. Variedades
