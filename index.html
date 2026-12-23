@@ -27,7 +27,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
   <script>
     /* Aplica as preferências salvas antes da primeira pintura, para a tela não piscar. */
     (function (r) {
@@ -65,8 +65,8 @@
     "sameAs": ["https://www.instagram.com/lanchebem._/"]
   }
   </script>
-  <script src="enderecos.js?v=12" defer></script>
-  <script src="main.js?v=12" defer></script>
+  <script src="enderecos.js?v=13" defer></script>
+  <script src="main.js?v=13" defer></script>
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -210,7 +210,7 @@
         </section>
         <section class="categoria" id="pizzas-promocionais" aria-labelledby="t-pizzas-promocionais">
           <div class="categoria__topo"><h3 id="t-pizzas-promocionais">Pizzas promocionais</h3></div>
-          <div class="promo item" id="pizza-promocional" data-escolha="sabor" data-nome="Pizza grande promocional">
+          <div class="promo item" id="pizza-promocional" data-escolha="sabor" data-borda data-nome="Pizza grande promocional">
             <div class="item__texto">
               <h4 class="item__nome">Pizza grande</h4>
               <p class="item__desc">Frango 3 queijos, presunto ou calabresa</p>
@@ -459,6 +459,7 @@
         </section>
         <section class="categoria" id="refrigerantes-cervejas" aria-labelledby="t-refrigerantes-cervejas">
           <div class="categoria__topo"><h3 id="t-refrigerantes-cervejas">Refrigerantes e cervejas</h3></div>
+          <p class="categoria__nota">Às vezes uma marca acaba. Confirme com a loja se ainda tem.</p>
           <ul class="itens">
             <li class="item" id="indaia-250-ml">
               <div class="item__texto">
@@ -466,21 +467,24 @@
               </div>
               <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">3</span></li></ul>
             </li>
-            <li class="item" id="lata-350-ml" data-nome="Refrigerante em lata, 350 ml">
+            <li class="item" id="lata-350-ml" data-escolha="sabor" data-marca data-nome="Refrigerante em lata, 350 ml">
               <div class="item__texto">
                 <h4 class="item__nome">Lata, 350 ml</h4>
+                <p class="item__desc">Coca-Cola ou Guaraná</p>
               </div>
               <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">6</span></li></ul>
             </li>
-            <li class="item" id="refri-1-litro" data-nome="Refrigerante de 1 litro">
+            <li class="item" id="refri-1-litro" data-escolha="sabor" data-marca data-nome="Refrigerante de 1 litro">
               <div class="item__texto">
                 <h4 class="item__nome">1 litro</h4>
+                <p class="item__desc">Coca-Cola ou Guaraná</p>
               </div>
               <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">10</span></li></ul>
             </li>
-            <li class="item" id="refri-2-litros" data-nome="Refrigerante de 2 litros">
+            <li class="item" id="refri-2-litros" data-escolha="sabor" data-marca data-nome="Refrigerante de 2 litros">
               <div class="item__texto">
                 <h4 class="item__nome">2 litros</h4>
+                <p class="item__desc">Coca-Cola ou Guaraná</p>
               </div>
               <ul class="precos"><li class="preco"><span class="preco__rs">R$</span> <span class="preco__valor">15</span></li></ul>
             </li>

@@ -33,6 +33,8 @@
       id: el.id, el: el,
       nome: d.nome || $('.item__nome', el).textContent,
       escolha: d.escolha || '',
+      borda: d.escolha === 'borda' || 'borda' in d,
+      marca: 'marca' in d,
       inclusos: +d.inclusos || 0,
       adicional: d.adicional ? precoDe(d.adicional) : 0,
       extra: d.extra ? precoDe(d.extra) : 0,
@@ -44,6 +46,7 @@
     };
     if (p.escolha.indexOf('sabor') === 0) {
       p.sabores = separaSabores($('.item__desc', d.saboresDe ? $('#' + d.saboresDe) : el).textContent);
+      if (p.marca) p.sabores.push('O que tiver');
     }
     p.variantes.forEach(function (v, i) {
       var b = document.createElement('button');
@@ -80,7 +83,7 @@
   function salvaMesa() { mesa.quando = Date.now(); guarda('mesa2', mesa); atualizaBarra(); }
   function unidade(l) {
     var p = produtos[l.p], t = p.variantes[l.v].valor;
-    if (p.escolha === 'borda') t += bordas[l.borda || 0].valor;
+    if (p.borda) t += bordas[l.borda || 0].valor;
     if (l.sabores) t += Math.max(0, l.sabores.length - p.inclusos) * p.adicional;
     if (l.extra) t += l.extra * p.extra;
     return t;
@@ -92,9 +95,9 @@
   function nomeLinha(l) { var p = produtos[l.p], v = p.variantes[l.v]; return p.nome + (v.tam ? ', ' + v.tam : ''); }
   function detalhe(l) {
     var p = produtos[l.p], d = [];
-    if (l.sabor !== undefined) d.push(p.sabores[l.sabor]);
+    if (l.sabor !== undefined) d.push(p.sabores[l.sabor] + (p.marca && l.sabor < p.sabores.length - 1 ? ', se tiver' : ''));
     if (l.sabores) d.push(l.sabores.map(function (i, n) { return n ? p.sabores[i].toLowerCase() : p.sabores[i]; }).join(', '));
-    if (p.escolha === 'borda') { var b = bordas[l.borda || 0]; d.push(b.sem ? 'Sem recheio na borda' : 'Borda: ' + b.nome.toLowerCase()); }
+    if (p.borda) { var b = bordas[l.borda || 0]; d.push(b.sem ? 'Sem recheio na borda' : 'Borda: ' + b.nome.toLowerCase()); }
     if (l.extra) d.push(l.extra + (l.extra > 1 ? ' adicionais de sabor' : ' adicional de sabor'));
     if (l.obs) d.push('Obs.: ' + l.obs);
     return d.join('. ');
@@ -211,7 +214,7 @@
     voa(botao, reais(unidade(l) * q));
     var acoes = [['Desfazer', function () { muda(l.id, -q); }]], p = produtos[l.p];
     if (!p.escolha) acoes.unshift(['Editar', function () { abreOpcoes(l, l.id); }]);
-    mostraRecado(nomeLinha(l) + (l.sabor !== undefined ? ' de ' + p.sabores[l.sabor].toLowerCase() : '') + ' na mesa', acoes);
+    mostraRecado(nomeLinha(l) + (l.sabor !== undefined && !p.marca ? ' de ' + p.sabores[l.sabor].toLowerCase() : '') + ' na mesa', acoes);
   }
   function muda(id, dif) {
     var i = mesa.itens.findIndex(function (l) { return l.id === id; });
@@ -250,9 +253,9 @@
     op = { p: p, editando: editando, botao: botao, q: l.q, extra: l.extra || 0 };
     $('#titulo-opcoes').textContent = p.nome;
     if (p.variantes.length > 1) h += '<fieldset class="pergunta"><legend>Tamanho</legend>' + pilulas('radio', 'v', p.variantes.map(function (v) { return esc(v.tam) + ' <b>' + curto(v.valor) + '</b>'; }), [l.v]) + '</fieldset>';
-    if (p.escolha === 'sabor') h += '<fieldset class="pergunta"><legend>Sabor</legend>' + pilulas('radio', 'sabor', p.sabores.map(esc), l.sabor === undefined ? [] : [l.sabor]) + '</fieldset>';
+    if (p.escolha === 'sabor') h += '<fieldset class="pergunta"><legend>' + (p.marca ? 'Qual refrigerante? <small>Às vezes uma marca acaba. A loja confirma se ainda tem.</small>' : 'Sabor') + '</legend>' + pilulas('radio', 'sabor', p.sabores.map(esc), l.sabor === undefined ? [] : [l.sabor]) + '</fieldset>';
     if (p.escolha === 'sabores') h += '<fieldset class="pergunta"><legend>Sabores <small>' + p.inclusos + ' já estão no preço. Cada sabor a mais custa ' + reais(p.adicional) + '.</small></legend>' + pilulas('checkbox', 'sabores', p.sabores.map(esc), l.sabores || []) + '</fieldset>';
-    if (p.escolha === 'borda') h += '<fieldset class="pergunta"><legend>Borda <small>A pizza já vem com ' + bordas[0].nome.toLowerCase() + '. Troque só se quiser outra.</small></legend>' + pilulas('radio', 'borda', bordas.map(function (b) { return esc(b.nome) + (b.sem ? '' : ' <b>' + (b.valor ? '+ ' + curto(b.valor) : 'grátis') + '</b>'); }), [l.borda || 0]) + '</fieldset>';
+    if (p.borda) h += '<fieldset class="pergunta"><legend>Borda <small>A pizza já vem com ' + bordas[0].nome.toLowerCase() + '. Troque só se quiser outra.</small></legend>' + pilulas('radio', 'borda', bordas.map(function (b) { return esc(b.nome) + (b.sem ? '' : ' <b>' + (b.valor ? '+ ' + curto(b.valor) : 'grátis') + '</b>'); }), [l.borda || 0]) + '</fieldset>';
     h += '<p class="falta" id="falta" role="alert" hidden></p>';
     if (p.extra) h += '<div class="pergunta"><label id="r-extra">Adicional de sabor, ' + reais(p.extra) + ' cada</label>' + passo('extra', op.extra, 'adicional') + '</div>';
     h += '<div class="pergunta"><label for="obs">Observação</label><input type="text" id="obs" maxlength="80" autocomplete="off" placeholder="' + exemplo(p) + '" value="' + esc(l.obs || '') + '"></div>';
@@ -265,7 +268,7 @@
   function exemplo(p) {
     var c = p.el.closest('.categoria').id;
     if (c === 'sucos-vitaminas') return 'Ex.: sem açúcar';
-    if (c === 'refrigerantes-cervejas') return 'Ex.: qual refrigerante';
+    if (c === 'refrigerantes-cervejas') return 'Ex.: bem gelado';
     return p.extra ? 'Ex.: sem cebola, adicional de bacon' : 'Ex.: sem cebola';
   }
   function passo(nome, valor, oque) {
@@ -273,7 +276,7 @@
   }
   function leOpcoes() {
     var p = op.p, f = new FormData(form), l = { p: p.id, v: +(f.get('v') || 0), q: op.q };
-    if (p.escolha === 'borda') l.borda = +f.get('borda');
+    if (p.borda) l.borda = +f.get('borda');
     if (p.escolha === 'sabor' && f.get('sabor') !== null) l.sabor = +f.get('sabor');
     if (p.escolha === 'sabores') l.sabores = f.getAll('sabores').map(Number);
     if (op.extra) l.extra = op.extra;
@@ -297,7 +300,7 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var l = leOpcoes(), falta = '';
-    if (op.p.escolha === 'sabor' && l.sabor === undefined) falta = 'Escolha um sabor.';
+    if (op.p.escolha === 'sabor' && l.sabor === undefined) falta = op.p.marca ? 'Escolha o refrigerante.' : 'Escolha um sabor.';
     if (op.p.escolha === 'sabores' && !l.sabores.length) falta = 'Escolha pelo menos um sabor.';
     if (falta) {
       $('#falta').textContent = falta;
@@ -418,7 +421,7 @@
     return '<div class="campo"><label for="e-' + id + '">' + rotulo + '</label><input type="text" id="e-' + id + '" data-ende="' + id + '" data-foco="e-' + id + '" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="l-' + id + '" autocomplete="off" maxlength="60" placeholder="' + dica + '" value="' + esc(ende[id]) + '"><ul class="sugestoes" id="l-' + id + '" role="listbox" aria-label="Sugestões de ' + rotulo.toLowerCase() + '" hidden></ul></div>';
   }
   function desenhaEndereco() {
-    return '<fieldset class="pergunta entrega"><legend>Onde entregar? <small>A entrega é só na cidade de Parelhas.</small></legend><div class="pilulas">' +
+    return '<fieldset class="pergunta entrega"><legend>Onde entregar? <small>A entrega é em Parelhas. Em povoado ou sítio, combine antes com a loja.</small></legend><div class="pilulas">' +
       [['digitar', 'Escrever o endereço'], ['zap', 'Mandar a localização no WhatsApp']].map(function (o) {
         return '<label><input type="radio" name="modo-ende" value="' + o[0] + '" data-foco="modo-' + o[0] + '"' + (ende.modo === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
       }).join('') + '</div></fieldset>' +
@@ -741,7 +744,7 @@
   /* ---------- busca ---------- */
   var caixaBusca = $('#busca'), campo = $('#campo-busca'), abreBusca = $('#abre-busca'), avisoBusca = $('#busca-aviso');
   var VAZIAS = /^(d[eoa]s?|com|e|o|a|os|as|um|uma|no|na)$/;
-  var OUTRO_NOME = { cafezinho: 'cafe', cuscus: 'cuscuz', cuzcuz: 'cuscuz', cuzcus: 'cuscuz', pepsi: 'refrigerante', sprite: 'refrigerante', coca: 'refrigerante', cola: 'refrigerante', guarana: 'refrigerante', fanta: 'refrigerante', refri: 'refrigerante', soda: 'refrigerante', latinha: 'lata', mucarela: 'mussarela', mozarela: 'mussarela', mozzarella: 'mussarela', medio: 'media', pequeno: 'pequena', promocao: 'promocion', promo: 'promocion', hamburger: 'hamburguer', burger: 'burg', queijos: 'queijo' };
+  var OUTRO_NOME = { cafezinho: 'cafe', cuscus: 'cuscuz', cuzcuz: 'cuscuz', cuzcus: 'cuscuz', pepsi: 'refrigerante', sprite: 'refrigerante', fanta: 'refrigerante', cocacola: 'coca', refri: 'refrigerante', soda: 'refrigerante', latinha: 'lata', mucarela: 'mussarela', mozarela: 'mussarela', mozzarella: 'mussarela', medio: 'media', pequeno: 'pequena', promocao: 'promocion', promo: 'promocion', hamburger: 'hamburguer', burger: 'burg', queijos: 'queijo' };
   function palavras(t) { return semAcento(t).replace(/-/g, ' ').split(/[^a-z0-9]+/).filter(Boolean); }
   var alvos = $$('#lista-cardapio .item').map(function (el) {
     var c = el.closest('.categoria');
@@ -779,7 +782,8 @@
     $$('.categoria').forEach(function (c) { c.hidden = !$('.item:not([hidden])', c); });
     $('#cardapio').classList.toggle('buscando', !!q.length);
     avisoBusca.textContent = !q.length ? '' : n ? n + (n > 1 ? ' itens com ' : ' item com ') + '"' + digitado + '"' : 'Nada com "' + digitado + '". Tente só o nome ou um ingrediente, como bacon, laranja ou lata.';
-    if (n && /\b(coca|cola|guarana|fanta|pepsi|sprite)\b/.test(semAcento(digitado))) avisoBusca.textContent = 'O cardápio não diz a marca. Pergunte ao atendente. Refrigerantes:';
+    if (n && /\b(fanta|pepsi|sprite|soda)\b/.test(semAcento(digitado))) avisoBusca.textContent = 'No cardápio tem Coca-Cola e Guaraná. Outra marca, pergunte à loja.';
+    else if (n && /\b(coca|cocacola|guarana)\b/.test(semAcento(digitado))) avisoBusca.textContent += '. Confirme com a loja se ainda tem.';
     if (q.length) scrollTo({ top: avisoBusca.getBoundingClientRect().top + scrollY - $('.barra').getBoundingClientRect().height - ($('.topo').getBoundingClientRect().bottom > 0 ? $('.topo').offsetHeight : 0), behavior: 'instant' });
     marcaCategoria();
   }
@@ -897,7 +901,7 @@
     if (window.LancheBemJogo) { requestAnimationFrame(inicia); return; }
     if (jogoPronto) return;
     var s = jogoPronto = document.createElement('script');
-    s.src = 'jogo.js?v=12';
+    s.src = 'jogo.js?v=13';
     s.onload = inicia;
     s.onerror = function () { jogoPronto = null; s.remove(); $('#jogo-area').innerHTML = '<div class="jogo__tela"><h3>O jogo não carregou</h3><p>Confira a internet, feche e abra de novo.</p></div>'; };
     document.head.appendChild(s);

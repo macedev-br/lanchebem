@@ -23,6 +23,10 @@ Depois de mudar `style.css`, `main.js` ou `jogo.js`, aumente o número do `?v=` 
 
 Troque `assets/img/pizza-caixa.webp` por uma foto tirada de cima, recortada em volta da pizza, com fundo transparente e quadrada (760 x 760). Se a pizza vier inteira, tire uma fatia na direita: é o lugar do mascote.
 
+## Marcas de refrigerante
+
+"Coca-Cola ou Guaraná" está na descrição de cada refrigerante no `index.html`. As opções da escolha saem dessa frase, então basta mudar o texto ali e no `llms.txt`.
+
 ## Preços em aberto
 
 Fatia de pizza e cervejas aparecem como "Consultar".
