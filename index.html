@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lanche Bem, pizzaria em Parelhas/RN | Cardápio e preços</title>
-  <meta name="description" content="Pizzaria em Parelhas/RN: pizza grande a partir de R$ 28 e pequena a partir de R$ 22. Veja o cardápio completo da Lanche Bem. De terça a domingo, das 17h às 22h, com entrega.">
+  <meta name="description" content="Pizzaria em Parelhas/RN: pizza grande a partir de R$ 28 e pequena a partir de R$ 22. Veja o cardápio completo da Lanche Bem. De terça a domingo, a partir das 17h30, com entrega.">
   <meta name="theme-color" content="#FFC42E">
   <link rel="canonical" href="https://macedev-br.github.io/lanchebem/">
   <link rel="icon" type="image/png" href="assets/img/pizza-avatar.png">
@@ -13,7 +13,7 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://macedev-br.github.io/lanchebem/">
   <meta property="og:title" content="Lanche Bem, pizzaria em Parelhas/RN">
-  <meta property="og:description" content="Veja o cardápio, monte o pedido e mande pelo WhatsApp. De terça a domingo, das 17h às 22h, com entrega em Parelhas.">
+  <meta property="og:description" content="Veja o cardápio, monte o pedido e mande pelo WhatsApp. De terça a domingo, a partir das 17h30, com entrega em Parelhas.">
   <meta property="og:site_name" content="Lanche Bem">
   <meta property="og:image" content="https://macedev-br.github.io/lanchebem/assets/img/compartilhar.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -61,12 +61,16 @@
     "address": { "@type": "PostalAddress", "streetAddress": "Professor Aprígio, 176, Centro", "addressLocality": "Parelhas", "addressRegion": "RN", "postalCode": "59360-000", "addressCountry": "BR" },
     "geo": { "@type": "GeoCoordinates", "latitude": -6.6868942, "longitude": -36.6589791 },
     "areaServed": { "@type": "City", "name": "Parelhas" },
-    "openingHoursSpecification": { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "17:00", "closes": "22:00" },
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday"], "opens": "17:30", "closes": "22:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "17:30", "closes": "22:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "17:30", "closes": "23:00" }
+    ],
     "sameAs": ["https://www.instagram.com/lanchebem._/"]
   }
   </script>
   <script src="enderecos.js?v=13" defer></script>
-  <script src="main.js?v=13" defer></script>
+  <script src="main.js?v=14" defer></script>
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -117,7 +121,7 @@
 
         <div class="hero__acoes">
           <a class="botao botao--forte" href="#cardapio">Ver o cardápio</a>
-          <p class="hero__horario">Pizzaria e lanchonete em Parelhas/RN <span>De terça a domingo, das 17h às 22h</span></p>
+          <p class="hero__horario">Pizzaria e lanchonete em Parelhas/RN <span>De terça a domingo, a partir das 17h30</span></p>
         </div>
       </div>
       <svg class="hero__queijo" viewBox="0 0 1440 124" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 0H1440V34c-22 0-26 22-46 22s-20-24-44-24-20 58-46 58-22-52-50-52-24 18-48 18-26-20-54-20-22 76-48 76-22-70-50-70-24 26-50 26-24-32-52-32-20 46-44 46-22-40-50-40-26 14-50 14-20-18-44-18-22 66-48 66-24-62-52-62-20 30-46 30-26-34-52-34-22 84-48 84-22-78-50-78-24 20-48 20-20-22-46-22-22 50-48 50-24-46-52-46-22 24-46 24-22-28-48-28-20 62-46 62-24-58-50-58-22 16-46 16-24-16-44-16z"/></svg>
@@ -522,7 +526,7 @@
         <dl class="dados">
           <div class="so-js"><dt>Já está na mesa?</dt><dd>Monte o pedido no cardápio e mostre a lista ao atendente.</dd></div>
           <div><dt>Endereço</dt><dd>Professor Aprígio, 176, Centro, Parelhas/RN <a href="https://www.google.com/maps/search/?api=1&amp;query=Professor%20Apr%C3%ADgio%2C%20176%20-%20Centro%2C%20Parelhas%20-%20RN">Abrir no mapa</a></dd></div>
-          <div><dt>Horário</dt><dd>De terça a domingo, das 17h às 22h</dd></div>
+          <div><dt>Horário</dt><dd>Terça a quinta, das 17h30 às 22h. Sexta, até as 22h30. Sábado e domingo, até as 23h.</dd></div>
           <div><dt>De casa</dt><dd>Monte o pedido no cardápio e mande pelo WhatsApp, para entrega ou retirada. Se preferir, chame direto: <a href="https://wa.me/5584999642076">(84)&nbsp;99964-2076</a></dd></div>
           <div><dt>Taxa de entrega</dt><dd>R$&nbsp;<span id="taxa-entrega">3,00</span>, ou retire na loja</dd></div>
           <div><dt>Pagamento</dt><dd>Todos os cartões e Pix</dd></div>

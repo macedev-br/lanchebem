@@ -386,7 +386,7 @@
     if (aba === 'pedido') {
       peMesa.innerHTML = '<p class="total"><span>Total' + (taxa() ? ' com entrega' : '') + '</span><b>' + reais(total()) + '</b></p>' + (mesa.onde === 'mesa'
         ? '<button class="botao botao--forte botao--largo" type="button" data-abre="comanda" data-troca="nao">Mostrar ao atendente</button>'
-        : '<button class="botao botao--forte botao--largo" type="button" data-acao="whatsapp">Mandar pedido no WhatsApp</button>' + (foraDaHora() ? '<p class="fora">Agora a loja está fechada. Atende de terça a domingo, das 17h às 22h.</p>' : ''));
+        : '<button class="botao botao--forte botao--largo" type="button" data-acao="whatsapp">Mandar pedido no WhatsApp</button>' + (foraDaHora() ? '<p class="fora">Agora a loja deve estar fechada. Abre de terça a domingo, a partir das 17h30.</p>' : ''));
     } else {
       painelD.innerHTML = desenhaPessoas() +
         '<h3 class="sub">Quem comeu o quê?</h3><p>Todo mundo já está marcado em tudo. Toque no nome para tirar quem não comeu.</p><ul id="quem"></ul><h3 class="sub">Cada um paga</h3><div id="conta"></div>';
@@ -495,8 +495,9 @@
   function foraDaHora() {
     try {
       var p = {};
-      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Fortaleza', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-      return p.weekday === 'Mon' || +p.hour < 17 || +p.hour >= 22;
+      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Fortaleza', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      var agora = +p.hour * 60 + +p.minute, fecha = { Tue: 1320, Wed: 1320, Thu: 1320, Fri: 1350, Sat: 1380, Sun: 1380 }[p.weekday];
+      return !fecha || agora < 1050 || agora >= fecha;
     } catch (e) { return false; }
   }
   /* Monta o texto e abre a conversa. Quem manda é a pessoa, apertando enviar no WhatsApp. */

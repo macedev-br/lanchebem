@@ -9,7 +9,7 @@ HTML, CSS e JavaScript puros, publicados pelo GitHub Pages. Não tem servidor: a
 | O que mudar | Onde |
 |---|---|
 | Preço, item, ingrediente | `index.html`. A soma e a divisão leem o preço dali. Repita a mudança em `llms.txt`. |
-| Horário | `index.html` (procure por "17h" e por "openingHours") e `llms.txt` |
+| Horário | `index.html` (procure por "17h30" e por "openingHours"), `main.js` (função `foraDaHora`) e `llms.txt` |
 | Taxa de entrega | `index.html` (`id="taxa-entrega"`) e `llms.txt` |
 | Bairros e ruas sugeridos na entrega | `enderecos.js` |
 | Número do WhatsApp | `index.html`, `main.js` (procure por "wa.me") e `llms.txt` |
