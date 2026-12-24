@@ -914,4 +914,49 @@
   recordeFora();
   marcaCategoria();
   moveHero();
+
+  /* Fotos da história: passam sozinhas só na tela, até a pessoa mexer. Com menos movimento, ficam paradas. */
+  (function () {
+    var trilho = $('#fotos'), botao = $('#foto-passa');
+    if (!trilho) return;
+    var cartoes = $$('li', trilho), passando = !calmo(), naTela = false;
+    function meio() { return trilho.scrollLeft + trilho.clientWidth / 2; }
+    function atual() {
+      var k = 0, menor = Infinity;
+      cartoes.forEach(function (c, i) { var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - meio()); if (d < menor) { menor = d; k = i; } });
+      return k;
+    }
+    function vai(k) {
+      var c = cartoes[(k + cartoes.length) % cartoes.length];
+      trilho.scrollTo({ left: c.offsetLeft + c.offsetWidth / 2 - trilho.clientWidth / 2, behavior: calmo() ? 'auto' : 'smooth' });
+    }
+    /* Em tela larga a rolagem encosta na ponta antes de centralizar a última foto: aí volta para o outro lado. */
+    function anda(p) {
+      var fim = trilho.scrollWidth - trilho.clientWidth;
+      if (p > 0 && trilho.scrollLeft >= fim - 4) return vai(0);
+      if (p < 0 && trilho.scrollLeft <= 4) return vai(cartoes.length - 1);
+      vai(atual() + p);
+    }
+    function mostra() { botao.textContent = passando ? 'Parar' : 'Passar sozinho'; }
+    function para() { if (passando) { passando = false; mostra(); } }
+    $('#foto-antes').addEventListener('click', function () { para(); anda(-1); });
+    $('#foto-depois').addEventListener('click', function () { para(); anda(1); });
+    botao.addEventListener('click', function () { passando = !passando; mostra(); if (passando) anda(1); });
+    ['pointerdown', 'wheel', 'keydown', 'focusin'].forEach(function (e) { trilho.addEventListener(e, para, { passive: true }); });
+    trilho.addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a) return;
+      e.preventDefault();
+      var img = $('img', a), nova = img.cloneNode();
+      nova.removeAttribute('loading');
+      $('#titulo-foto').textContent = $('figcaption', a.parentNode).textContent;
+      $('#corpo-foto').replaceChildren(nova);
+      abre('foto');
+      var corpo = $('#corpo-foto');
+      corpo.scrollLeft = (corpo.scrollWidth - corpo.clientWidth) / 2;
+    });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (v) { naTela = v[0].isIntersecting; }, { threshold: .5 }).observe(trilho);
+    setInterval(function () { if (passando && naTela && !document.hidden && !pilha.length && !calmo()) anda(1); }, 4000);
+    mostra();
+  })();
 })();

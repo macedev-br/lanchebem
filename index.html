@@ -27,7 +27,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <script>
     /* Aplica as preferências salvas antes da primeira pintura, para a tela não piscar. */
     (function (r) {
@@ -70,7 +70,7 @@
   }
   </script>
   <script src="enderecos.js?v=13" defer></script>
-  <script src="main.js?v=14" defer></script>
+  <script src="main.js?v=15" defer></script>
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -523,6 +523,7 @@
       <div class="largura">
         <h2 id="titulo-onde">Onde fica e como pedir</h2>
         <p class="onde__familia">A Lanche Bem é uma pizzaria e lanchonete de família, no Centro de Parelhas, no Rio Grande do Norte.</p>
+        <img class="onde__foto" src="assets/img/loja.webp" width="1057" height="760" alt="Mesas na área externa da Lanche Bem à noite e, lá dentro, a parede preta pintada com o mascote" loading="lazy" decoding="async">
         <dl class="dados">
           <div class="so-js"><dt>Já está na mesa?</dt><dd>Monte o pedido no cardápio e mostre a lista ao atendente.</dd></div>
           <div><dt>Endereço</dt><dd>Professor Aprígio, 176, Centro, Parelhas/RN <a href="https://www.google.com/maps/search/?api=1&amp;query=Professor%20Apr%C3%ADgio%2C%20176%20-%20Centro%2C%20Parelhas%20-%20RN">Abrir no mapa</a></dd></div>
@@ -535,6 +536,29 @@
         <div class="frente so-js">
           <button type="button" id="abre-360" data-mapa="https://www.google.com/maps/embed?pb=!4v1766500000000!6m8!1m7!1sOJvqf4FQTrx7zJ1f3RuU1g!2m2!1d-6.6868942!2d-36.6589791!3f9!4f2!5f1.5"><strong>Ver a frente da loja em 360</strong><span>Arraste para olhar em volta e achar a placa. Abre o Google Street View aqui mesmo.</span></button>
         </div>
+      </div>
+    </section>
+    <section class="historia" id="historia" aria-labelledby="titulo-historia">
+      <div class="largura">
+        <h2 id="titulo-historia">Tradição que se renova</h2>
+        <p>Antes da Lanche Bem vieram o Bar do Dezinho, a Churrascaria Macedo e o Bar do Gordo. As fotos antigas são do painel que fica na parede da loja.</p>
+      </div>
+      <div class="fotos" id="fotos" role="group" aria-label="Fotos da história da Lanche Bem" tabindex="0">
+        <ul>
+          <li><figure><a href="assets/img/historia/anuncio-bar-do-dezinho.webp"><img src="assets/img/historia/anuncio-bar-do-dezinho.webp" width="716" height="880" alt="Anúncio antigo em preto e branco, com fotos de clientes e o texto: Bar do Dezinho, o ambiente preferido pela juventude parelhense. Drinks, música jovem, lanches diversos. Churrascaria Macedo, churrasco bovino e de galeto." loading="lazy" decoding="async"></a><figcaption>Anúncio do Bar do Dezinho e da Churrascaria Macedo</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/fachada-antiga.webp"><img src="assets/img/historia/fachada-antiga.webp" width="1152" height="680" alt="Foto em preto e branco de uma fachada simples, com porta de enrolar e uma placa da Coca-Cola na parede" loading="lazy" decoding="async"></a><figcaption>A fachada antiga</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/escritorio.webp"><img src="assets/img/historia/escritorio.webp" width="452" height="680" alt="Foto em preto e branco de um homem sentado diante de uma escrivaninha cheia de papéis" loading="lazy" decoding="async"></a><figcaption>No escritório</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/gordo-lanche.webp"><img src="assets/img/historia/gordo-lanche.webp" width="1202" height="652" alt="Fachada com o letreiro Gordo Lanche, Bar e Lanchonete, e mesas cheias na calçada" loading="lazy" decoding="async"></a><figcaption>Gordo Lanche, bar e lanchonete</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/salao.webp"><img src="assets/img/historia/salao.webp" width="1218" height="673" alt="Homem de camiseta laranja em pé no salão, entre mesas de ferro e com o cardápio na parede ao fundo" loading="lazy" decoding="async"></a><figcaption>O salão, com o cardápio na parede</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/turma-do-balcao.webp"><img src="assets/img/historia/turma-do-balcao.webp" width="1240" height="608" alt="Três mulheres e um homem abraçados e sorrindo na frente do balcão" loading="lazy" decoding="async"></a><figcaption>A turma do balcão</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/equipe-lanche-bem.webp"><img src="assets/img/historia/equipe-lanche-bem.webp" width="1138" height="680" alt="Sete pessoas lado a lado, seis delas com camisa amarela e avental laranja da Lanche Bem" loading="lazy" decoding="async"></a><figcaption>A equipe de avental da Lanche Bem</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/mural.webp"><img src="assets/img/historia/mural.webp" width="959" height="716" alt="Parede preta pintada à mão com o mascote e a frase: Amigos tornam as risadas mais altas, as conversas mais gostosas e a vida mais feliz" loading="lazy" decoding="async"></a><figcaption>A Lanche Bem hoje</figcaption></figure></li>
+        </ul>
+      </div>
+      <div class="largura fotos__botoes so-js">
+        <button class="botao" type="button" id="foto-antes">Anterior</button>
+        <button class="botao" type="button" id="foto-depois">Próxima</button>
+        <button class="botao" type="button" id="foto-passa">Passar sozinho</button>
       </div>
     </section>
   </main>
@@ -561,6 +585,7 @@
       <li><button type="button" data-abre="mesa">Minha mesa</button></li>
       <li><button type="button" data-abre="jogo">Joguinho</button></li>
       <li><a href="#onde-fica" data-fecha>Onde fica e como pedir</a></li>
+      <li><a href="#historia" data-fecha>Nossa história</a></li>
       <li><button type="button" data-abre="ajustes">Acessibilidade</button></li>
     </ul>
     <label class="chave"><span>Modo escuro</span><input type="checkbox" role="switch" data-ajuste="tema"></label>
@@ -605,6 +630,11 @@
     <div class="folha__topo"><h2 id="titulo-comanda">Mostre ao atendente</h2><button class="botao-ic" type="button" data-fecha aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
     <div class="folha__corpo" id="corpo-comanda"></div>
     <div class="folha__pe"><button class="botao botao--largo" type="button" id="copiar">Copiar a lista</button></div>
+  </dialog>
+
+  <dialog class="folha folha--cheia folha--foto" id="foto" aria-labelledby="titulo-foto">
+    <div class="folha__topo"><h2 id="titulo-foto"></h2><button class="botao-ic" type="button" data-fecha aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
+    <div class="folha__corpo" id="corpo-foto"></div>
   </dialog>
 
   <dialog class="folha folha--cheia folha--jogo" id="jogo" aria-labelledby="titulo-jogo">

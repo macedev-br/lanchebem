@@ -264,6 +264,37 @@ html:not(.js) .so-js { display: none; }
 .dados dt { font-weight: 700; font-size: 1.22rem; }
 .dados dd { line-height: 1.55; }
 .dados a { display: inline-block; padding-block: .6rem; margin-block: -.6rem; font-weight: 700; }
+.onde__foto { display: block; width: 100%; height: auto; margin-top: 1.4rem; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 62%; }
+@media (min-width: 48rem) { .onde__foto { aspect-ratio: 2 / 1; object-position: 50% 34%; } }
+
+/* ---------- história: fotos impressas, lado a lado ---------- */
+.historia { background: var(--papelao); color: #0B0B0B; padding-block: 3.2rem 2.6rem; }
+.historia p { max-width: 38rem; padding-top: .8rem; font-size: 1.125rem; }
+.historia :focus-visible { outline-color: #0B0B0B; }
+.fotos { --alto: clamp(12.5rem, 56vw, 23rem); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; padding-block: 1.8rem 1.2rem; }
+.fotos::-webkit-scrollbar { display: none; }
+.fotos ul { display: flex; align-items: flex-start; gap: 1.3rem; width: max-content; margin: 0; padding: 0 max(var(--pad), 50vw - 36rem + var(--pad)); list-style: none; }
+.fotos li { scroll-snap-align: center; }
+.fotos figure { margin: 0; background: #FFFDF6; padding: .6rem .6rem 0; box-shadow: 0 .5rem 1.1rem rgb(70 40 0 / .32); width: min-content; }
+.fotos li:nth-child(odd) figure { transform: rotate(-.8deg); }
+.fotos li:nth-child(even) figure { transform: rotate(.7deg); }
+.fotos a { display: block; }
+.fotos img { display: block; height: var(--alto); width: auto; max-width: calc(100vw - 3.4rem); object-fit: cover; }
+.fotos figcaption { padding: .55rem .1rem .75rem; font-weight: 700; line-height: 1.3; color: #0B0B0B; }
+.fotos__botoes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.fotos__botoes .botao { border-color: #0B0B0B; color: #0B0B0B; padding-inline: clamp(.5rem, 2.4vw, 1.4rem); white-space: nowrap; }
+[data-tema="escuro"] .historia { background: var(--papel-alto); color: var(--tinta); }
+[data-tema="escuro"] .historia :focus-visible { outline-color: #FFC42E; }
+[data-tema="escuro"] .fotos__botoes .botao { border-color: var(--tinta); color: var(--tinta); }
+[data-contraste="alto"] .historia { background: var(--papel); color: var(--tinta); border-top: 3px solid var(--tinta); }
+[data-contraste="alto"] .fotos figure { background: #FFF; border: 2px solid var(--tinta); box-shadow: none; }
+[data-contraste="alto"] .fotos__botoes .botao { border-color: var(--tinta); color: var(--tinta); }
+.folha.folha--foto { background: #0B0B0B; color: #FFF6E0; }
+.folha.folha--foto .folha__corpo { display: flex; align-items: center; padding: 0; overflow-x: auto; }
+.folha.folha--foto img { display: block; flex: none; margin: auto; max-width: none; width: auto; height: min(calc(100dvh - 9rem), 40rem); }
+.folha.folha--foto :focus-visible { outline-color: #FFC42E; }
+@media (min-width: 60rem) { .folha.folha--foto { width: min(74rem, calc(100vw - 4rem)); max-width: none; } .folha.folha--foto img { height: auto; max-width: 100%; max-height: calc(100dvh - 11rem); } }
+
 .rodape { background: #0B0B0B; color: #FFF6E0; padding-block: 1.6rem 7rem; }
 .rodape .largura { display: flex; flex-wrap: wrap; gap: .3rem 2rem; justify-content: space-between; }
 .rodape a { display: inline-block; padding-block: .65rem; }
