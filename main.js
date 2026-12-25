@@ -86,7 +86,7 @@
   var DOZE_HORAS = 12 * 3600 * 1000;
   var mesa = busca('mesa2');
   if (!mesa || !Array.isArray(mesa.itens) || Date.now() - mesa.quando > DOZE_HORAS) mesa = { itens: [], pessoas: [], onde: 'mesa', n: 1 };
-  mesa.itens = mesa.itens.filter(function (l) { return produtos[l.p] && produtos[l.p].variantes[l.v] && (!l.meio || produtos[l.meio]); });
+  mesa.itens = mesa.itens.filter(function (l) { return produtos[l.p] && produtos[l.p].variantes[l.v] && (!l.meio || produtos[l.meio]) && (l.sabor !== undefined || produtos[l.p].escolha !== 'sabor'); });
 
   function proximo() { return mesa.n++; }
   function salvaMesa() { mesa.quando = Date.now(); guarda('mesa2', mesa); atualizaBarra(); }
@@ -227,7 +227,7 @@
     voa(botao, reais(unidade(l) * q));
     var acoes = [['Desfazer', function () { muda(l.id, -q); }]], p = produtos[l.p];
     if (!p.escolha) acoes.unshift(['Editar', function () { abreOpcoes(l, l.id); }]);
-    mostraRecado(nomeLinha(l) + (l.sabor !== undefined && l.sabor2 === undefined && !p.marca ? ' de ' + p.sabores[l.sabor].toLowerCase() : '') + ' na mesa', acoes);
+    mostraRecado(nomeLinha(l) + (l.sabor !== undefined && l.sabor2 === undefined && !p.marca ? (p.id === 'mini-pizza' ? ', ' : ' de ') + p.sabores[l.sabor].toLowerCase() : '') + ' na mesa', acoes);
   }
   function muda(id, dif) {
     var i = mesa.itens.findIndex(function (l) { return l.id === id; });

@@ -33,7 +33,7 @@ Refrigerantes: Coca-Cola ou Guaraná, conforme o que tiver no dia.
 ## Pizzas promocionais
 
 - Pizza grande: R$ 28. Frango, 3 queijos, presunto ou calabresa. Tamanho G. Pode ser meio a meio. Não acompanha mussarela e azeitona.
-- Mini pizza: R$ 5
+- Mini pizza: R$ 5. Mista, calabresa, frango, portuguesa, 2 queijos, bacon ou carne
 - Fatia de pizza: Consultar
 
 ## Bordas
