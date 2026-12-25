@@ -1,8 +1,23 @@
 # Lanche Bem
 
-Site do cardápio da Lanchonete e Pizzaria Lanche Bem, em Parelhas/RN. Foi feito para abrir no celular pelo QR Code da mesa.
+<a href="https://macedev-br.github.io/lanchebem/"><img src=".github/readme/telas.webp" alt="Quatro telas do site no celular: abertura com a caixa de pizza, cardápio, escolha do sabor e divisão da conta" width="100%"></a>
 
-HTML, CSS e JavaScript puros, publicados pelo GitHub Pages. Não tem servidor: a mesa, os nomes, o endereço e os ajustes ficam guardados só no aparelho de quem abriu, e a mesa some depois de 12 horas. O pedido de entrega ou retirada abre o WhatsApp da loja com o texto pronto, e quem envia é a pessoa.
+Site do cardápio da Lanchonete e Pizzaria Lanche Bem, no Centro de Parelhas (RN). Foi feito para abrir no celular pelo QR Code da mesa.
+
+**[Abrir o site](https://macedev-br.github.io/lanchebem/)** · [Instagram da loja](https://www.instagram.com/lanchebem._/)
+
+## O que dá para fazer
+
+- **Montar o pedido:** sabor, tamanho e borda, com o total somando na hora.
+- **Dividir a conta:** cada pessoa da mesa marca o que comeu.
+- **Pedir para entregar ou retirar:** o texto sai pronto no WhatsApp da loja, com endereço e total. Quem envia é a pessoa.
+- **Ler com conforto:** letra maior, alto contraste, modo escuro, menos movimento e leitura em voz alta.
+- **Passar o tempo:** um joguinho de empilhar pizza enquanto o pedido não chega.
+- **Conhecer a casa:** as fotos antigas, do Bar do Dezinho até hoje.
+
+## Como funciona
+
+HTML, CSS e JavaScript puros, publicados pelo GitHub Pages. Não tem servidor: a mesa, os nomes, o endereço e os ajustes ficam guardados só no aparelho de quem abriu, e a mesa some depois de 12 horas.
 
 ## Onde mexer
 
@@ -34,5 +49,9 @@ Ficam em `assets/img/historia/`, na ordem da lista em `index.html` (procure por 
 ## Preços em aberto
 
 Fatia de pizza e cervejas aparecem como "Consultar".
+
+## Direitos
+
+O nome, a logo e o mascote são da Lanche Bem.
 
 Site por [Macedev](https://macedev-br.github.io/).
