@@ -34,6 +34,9 @@
       nome: d.nome || $('.item__nome', el).textContent,
       escolha: d.escolha || '',
       borda: d.escolha === 'borda' || 'borda' in d,
+      pizza: d.escolha === 'borda',
+      curto: $('.item__nome', el).textContent,
+      leva: d.leva || '',
       marca: 'marca' in d,
       inclusos: +d.inclusos || 0,
       adicional: d.adicional ? precoDe(d.adicional) : 0,
@@ -70,6 +73,10 @@
       bordas.push({ nome: n.charAt(0).toUpperCase() + n.slice(1), valor: v ? centavos(v.textContent) : 0 });
     });
   });
+  /* Meio a meio: só pizza tradicional, só tamanho G, até 2 sabores. Vale o preço do sabor mais caro. */
+  var pizzas = Object.keys(produtos).filter(function (id) { return produtos[id].pizza; });
+  function varianteG(p) { return p.variantes.findIndex(function (v) { return v.tam === 'G'; }); }
+  function precoG(id) { var p = produtos[id]; return p.variantes[varianteG(p)].valor; }
   bordas.push({ nome: 'Sem recheio na borda', valor: 0, sem: true });
   var taxaEntrega = centavos($('#taxa-entrega').textContent);
 
@@ -77,12 +84,12 @@
   var DOZE_HORAS = 12 * 3600 * 1000;
   var mesa = busca('mesa2');
   if (!mesa || !Array.isArray(mesa.itens) || Date.now() - mesa.quando > DOZE_HORAS) mesa = { itens: [], pessoas: [], onde: 'mesa', n: 1 };
-  mesa.itens = mesa.itens.filter(function (l) { return produtos[l.p] && produtos[l.p].variantes[l.v]; });
+  mesa.itens = mesa.itens.filter(function (l) { return produtos[l.p] && produtos[l.p].variantes[l.v] && (!l.meio || produtos[l.meio]); });
 
   function proximo() { return mesa.n++; }
   function salvaMesa() { mesa.quando = Date.now(); guarda('mesa2', mesa); atualizaBarra(); }
   function unidade(l) {
-    var p = produtos[l.p], t = p.variantes[l.v].valor;
+    var p = produtos[l.p], t = l.meio ? Math.max(precoG(l.p), precoG(l.meio)) : p.variantes[l.v].valor;
     if (p.borda) t += bordas[l.borda || 0].valor;
     if (l.sabores) t += Math.max(0, l.sabores.length - p.inclusos) * p.adicional;
     if (l.extra) t += l.extra * p.extra;
@@ -92,9 +99,10 @@
   function taxa() { return mesa.onde === 'entrega' && mesa.itens.length ? taxaEntrega : 0; }
   function total() { return mesa.itens.reduce(function (s, l) { return s + valorLinha(l); }, 0) + taxa(); }
   function quantos() { return mesa.itens.reduce(function (s, l) { return s + l.q; }, 0); }
-  function nomeLinha(l) { var p = produtos[l.p], v = p.variantes[l.v]; return p.nome + (v.tam ? ', ' + v.tam : ''); }
+  function nomeLinha(l) { if (l.meio) return 'Pizza meio a meio, G'; var p = produtos[l.p], v = p.variantes[l.v]; return p.nome + (v.tam ? ', ' + v.tam : ''); }
   function detalhe(l) {
     var p = produtos[l.p], d = [];
+    if (l.meio) d.push('Metade ' + p.curto.toLowerCase() + ', metade ' + produtos[l.meio].curto.toLowerCase());
     if (l.sabor !== undefined) d.push(p.sabores[l.sabor] + (p.marca && l.sabor < p.sabores.length - 1 ? ', se tiver' : ''));
     if (l.sabores) d.push(l.sabores.map(function (i, n) { return n ? p.sabores[i].toLowerCase() : p.sabores[i]; }).join(', '));
     if (p.borda) { var b = bordas[l.borda || 0]; d.push(b.sem ? 'Sem recheio na borda' : 'Borda: ' + b.nome.toLowerCase()); }
@@ -103,7 +111,7 @@
     return d.join('. ');
   }
   function mesmaLinha(a, b) {
-    var k = function (l) { return JSON.stringify([l.p, l.v, l.borda || 0, l.sabor, l.sabores, l.extra || 0, l.obs || '', l.quem || null, l.solta || 0]); };
+    var k = function (l) { return JSON.stringify([l.p, l.meio || '', l.v, l.borda || 0, l.sabor, l.sabores, l.extra || 0, l.obs || '', l.quem || null, l.solta || 0]); };
     return k(a) === k(b);
   }
   function poe(l) {
@@ -123,11 +131,13 @@
     $('#barra-qtd').textContent = n ? '(' + n + ')' : '';
     $('#barra-total').textContent = reais(total());
     var conta = {};
-    mesa.itens.forEach(function (l) { var k = l.p + '/' + l.v; conta[k] = (conta[k] || 0) + l.q; });
+    mesa.itens.forEach(function (l) {
+      (l.meio ? [l.p, l.meio] : [l.p]).forEach(function (id) { var k = id + '/' + l.v; conta[k] = (conta[k] || 0) + (l.meio ? l.q / 2 : l.q); });
+    });
     Object.keys(produtos).forEach(function (id) {
       produtos[id].variantes.forEach(function (v, i) {
         var q = conta[id + '/' + i];
-        if (q) v.botao.dataset.q = q; else delete v.botao.dataset.q;
+        if (q) v.botao.dataset.q = (Math.floor(q) || '') + (q % 1 ? '\u00bd' : ''); else delete v.botao.dataset.q;
       });
     });
   }
@@ -243,28 +253,66 @@
 
   /* ---------- folha de opções ---------- */
   var form = $('#form-opcoes'), corpoOp = $('#corpo-opcoes'), op = null;
-  function pilulas(tipo, nome, lista, marcados) {
-    return '<div class="pilulas">' + lista.map(function (o, i) {
+  function pilulas(tipo, nome, lista, marcados, grade) {
+    return '<div class="pilulas' + (grade ? ' pilulas--' + grade : '') + '">' + lista.map(function (o, i) {
       return '<label><input type="' + tipo + '" name="' + nome + '" value="' + i + '"' + (marcados.indexOf(i) >= 0 ? ' checked' : '') + '><span>' + o + '</span></label>';
     }).join('') + '</div>';
   }
-  function abreOpcoes(l, editando, botao) {
+  function abreOpcoes(l, editando, botao, soMeio) {
     var p = produtos[l.p], h = '';
-    op = { p: p, editando: editando, botao: botao, q: l.q, extra: l.extra || 0 };
-    $('#titulo-opcoes').textContent = p.nome;
-    if (p.variantes.length > 1) h += '<fieldset class="pergunta"><legend>Tamanho</legend>' + pilulas('radio', 'v', p.variantes.map(function (v) { return esc(v.tam) + ' <b>' + curto(v.valor) + '</b>'; }), [l.v]) + '</fieldset>';
-    if (p.escolha === 'sabor') h += '<fieldset class="pergunta"><legend>' + (p.marca ? 'Qual refrigerante? <small>Às vezes uma marca acaba. A loja confirma se ainda tem.</small>' : 'Sabor') + '</legend>' + pilulas('radio', 'sabor', p.sabores.map(esc), l.sabor === undefined ? [] : [l.sabor]) + '</fieldset>';
-    if (p.escolha === 'sabores') h += '<fieldset class="pergunta"><legend>Sabores <small>' + p.inclusos + ' já estão no preço. Cada sabor a mais custa ' + reais(p.adicional) + '.</small></legend>' + pilulas('checkbox', 'sabores', p.sabores.map(esc), l.sabores || []) + '</fieldset>';
-    if (p.borda) h += '<fieldset class="pergunta"><legend>Borda <small>A pizza já vem com ' + bordas[0].nome.toLowerCase() + '. Troque só se quiser outra.</small></legend>' + pilulas('radio', 'borda', bordas.map(function (b) { return esc(b.nome) + (b.sem ? '' : ' <b>' + (b.valor ? '+ ' + curto(b.valor) : 'grátis') + '</b>'); }), [l.borda || 0]) + '</fieldset>';
-    h += '<p class="falta" id="falta" role="alert" hidden></p>';
-    if (p.extra) h += '<div class="pergunta"><label id="r-extra">Adicional de sabor, ' + reais(p.extra) + ' cada</label>' + passo('extra', op.extra, 'adicional') + '</div>';
+    op = { p: p, editando: editando, botao: botao, q: l.q, extra: l.extra || 0, soMeio: !!soMeio, meio: !!(soMeio || l.meio), metades: soMeio ? [] : l.meio ? [l.p, l.meio] : [l.p] };
+    $('#titulo-opcoes').textContent = soMeio ? 'Pizza G meio a meio' : p.nome;
+    if (p.leva && !op.meio) h += '<p class="leva">' + esc(p.leva) + '</p>';
+    if (p.variantes.length > 1 && !soMeio) h += '<fieldset class="pergunta"><legend>Tamanho</legend>' + pilulas('radio', 'v', p.variantes.map(function (v) { return esc(v.tam) + ' <b>' + curto(v.valor) + '</b>'; }), [l.v], p.variantes.length) + '</fieldset>';
+    if (p.pizza) h += '<div id="meia"></div>';
+    if (p.escolha === 'sabor') h += '<fieldset class="pergunta"><legend>' + (p.marca ? 'Qual refrigerante? <small>Às vezes uma marca acaba. A loja confirma se ainda tem.</small>' : 'Sabor') + '</legend>' + pilulas('radio', 'sabor', p.sabores.map(esc), l.sabor === undefined ? [] : [l.sabor], 2) + '</fieldset>';
+    if (p.escolha === 'sabores') h += '<fieldset class="pergunta"><legend>Sabores <small>' + p.inclusos + ' já estão no preço. Cada sabor a mais custa ' + reais(p.adicional) + '.</small></legend>' + pilulas('checkbox', 'sabores', p.sabores.map(esc), l.sabores || [], 2) + '</fieldset>';
+    if (p.borda) h += '<fieldset class="pergunta"><legend>Borda <small>A pizza já vem com ' + bordas[0].nome.toLowerCase() + '. Troque só se quiser outra.</small></legend>' + pilulas('radio', 'borda', bordas.map(function (b) { return esc(b.nome) + (b.sem ? '' : ' <b>' + (b.valor ? '+ ' + curto(b.valor) : 'grátis') + '</b>'); }), [l.borda || 0], 2) + '</fieldset>';
+    if (p.extra) h += '<div class="pergunta pergunta--lado"><label id="r-extra">Adicional de sabor <small>' + reais(p.extra) + ' cada</small></label>' + passo('extra', op.extra, 'adicional') + '</div>';
     h += '<div class="pergunta"><label for="obs">Observação</label><input type="text" id="obs" maxlength="80" autocomplete="off" placeholder="' + exemplo(p) + '" value="' + esc(l.obs || '') + '"></div>';
-    h += '<div class="pergunta"><label>Quantidade</label>' + passo('q', op.q, 'unidade') + '</div>';
+    h += '<p class="falta" id="falta" role="alert" hidden></p>';
     corpoOp.innerHTML = h;
+    $('#qtd').innerHTML = passo('q', op.q, 'unidade');
+    desenhaMeia();
     contaOpcoes();
     abre('opcoes');
     corpoOp.scrollTop = 0;
   }
+  /* A pizza partida ao meio mostra os 2 sabores e de onde sai o preço. */
+  function tamanhoAtual() { return op.soMeio ? varianteG(op.p) : +(new FormData(form).get('v') || 0); }
+  function noMeio() { return op.p.pizza && op.meio && tamanhoAtual() === varianteG(op.p); }
+  function desenhaMeia() {
+    var m = $('#meia');
+    if (!m) return;
+    if (tamanhoAtual() !== varianteG(op.p)) { m.innerHTML = '<p class="leva">Quer dois sabores? O meio a meio é só no tamanho G.</p>'; return; }
+    m.innerHTML = (op.soMeio ? '' : '<fieldset class="pergunta"><legend>Quantos sabores?</legend>' + pilulas('radio', 'meio', ['Só ' + esc(op.p.curto.toLowerCase()), 'Meio a meio'], [op.meio ? 1 : 0], 2) + '</fieldset>') +
+      (op.meio ? '<fieldset class="pergunta"><legend>Escolha os 2 sabores</legend><div class="partida" id="partida"></div>' +
+        pilulas('checkbox', 'metade', pizzas.map(function (id) { return esc(produtos[id].curto) + ' <b>' + curto(precoG(id)) + '</b>'; }), op.metades.map(function (id) { return pizzas.indexOf(id); }), 2) + '</fieldset>' : '');
+    desenhaPartida();
+  }
+  function desenhaPartida() {
+    var alvo = $('#partida');
+    if (!alvo) return;
+    var a = op.metades[0], b = op.metades[1];
+    function nome(id) { return id ? esc(produtos[id].curto) : 'Escolha'; }
+    var texto = 'Toque em 2 sabores.';
+    if (a && !b) texto = 'Falta um sabor.';
+    if (a && b) {
+      var pa = precoG(a), pb = precoG(b);
+      texto = '<b>' + curto(Math.max(pa, pb)) + '</b>' + (pa === pb ? 'Os dois sabores têm o mesmo preço.' : 'Vale o preço do mais caro: ' + esc(produtos[pa > pb ? a : b].curto.toLowerCase()) + '.');
+    }
+    alvo.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-8 100 100)">' +
+      '<path class="partida__a' + (a ? '' : ' falta-metade') + '" d="M8 96a92 92 0 0 1 184 0z"/><path class="partida__b' + (b ? '' : ' falta-metade') + '" d="M8 104a92 92 0 0 0 184 0z"/>' +
+      '<text x="100" y="69">' + nome(a) + '</text><text x="100" y="149">' + nome(b) + '</text></g></svg><p aria-live="polite">' + texto + '</p>';
+  }
+  function trocaMetade(campo) {
+    var id = pizzas[+campo.value];
+    if (!campo.checked) op.metades = op.metades.filter(function (x) { return x !== id; });
+    else { if (op.metades.length > 1) op.metades.pop(); op.metades.push(id); }
+    $$('input[name="metade"]', corpoOp).forEach(function (c) { c.checked = op.metades.indexOf(pizzas[+c.value]) >= 0; });
+    desenhaPartida();
+  }
+  $('#abre-meio').addEventListener('click', function () { var p = produtos[pizzas[0]]; abreOpcoes({ p: p.id, v: varianteG(p), q: 1 }, null, this, true); });
   function exemplo(p) {
     var c = p.el.closest('.categoria').id;
     if (c === 'sucos-vitaminas') return 'Ex.: sem açúcar';
@@ -280,16 +328,29 @@
     if (p.escolha === 'sabor' && f.get('sabor') !== null) l.sabor = +f.get('sabor');
     if (p.escolha === 'sabores') l.sabores = f.getAll('sabores').map(Number);
     if (op.extra) l.extra = op.extra;
+    if (noMeio()) {
+      l.v = varianteG(p);
+      var m = op.metades.slice().sort(function (a, b) { return pizzas.indexOf(a) - pizzas.indexOf(b); });
+      if (m[0]) l.p = m[0];
+      if (m[1]) l.meio = m[1];
+    }
     var obs = $('#obs').value.trim();
     if (obs) l.obs = obs;
     return l;
   }
   function contaOpcoes() {
     var l = leOpcoes();
-    $('#somar').textContent = (op.editando ? 'Salvar, ' : 'Somar na mesa, ') + reais(valorLinha(l));
+    $('#somar').textContent = noMeio() && !l.meio ? 'Escolha os 2 sabores' : (op.editando ? 'Salvar ' : 'Somar ') + reais(valorLinha(l));
   }
-  corpoOp.addEventListener('change', function () { $('#falta').hidden = true; contaOpcoes(); });
-  corpoOp.addEventListener('click', function (e) {
+  corpoOp.addEventListener('change', function (e) {
+    var n = e.target.name;
+    $('#falta').hidden = true;
+    if (n === 'metade') trocaMetade(e.target);
+    if (n === 'meio') { op.meio = e.target.value === '1'; desenhaMeia(); $('input[name="meio"]:checked', corpoOp).focus({ preventScroll: true }); }
+    if (n === 'v') desenhaMeia();
+    contaOpcoes();
+  });
+  form.addEventListener('click', function (e) {
     var b = e.target.closest('[data-dif]');
     if (!b) return;
     var c = b.closest('[data-passo]'), n = c.dataset.passo;
@@ -301,19 +362,22 @@
     e.preventDefault();
     var l = leOpcoes(), falta = '';
     if (op.p.escolha === 'sabor' && l.sabor === undefined) falta = op.p.marca ? 'Escolha o refrigerante.' : 'Escolha um sabor.';
+    if (noMeio() && !l.meio) falta = op.metades.length ? 'Falta escolher o outro sabor.' : 'Escolha os 2 sabores.';
     if (op.p.escolha === 'sabores' && !l.sabores.length) falta = 'Escolha pelo menos um sabor.';
     if (falta) {
       $('#falta').textContent = falta;
       $('#falta').hidden = false;
-      $('#falta').scrollIntoView({ block: 'center' });
-      $('input', corpoOp).focus({ preventScroll: true });
+      var onde = $('input[name="metade"]', corpoOp) || $('input', corpoOp);
+      onde.closest('fieldset').appendChild($('#falta'));
+      onde.closest('fieldset').scrollIntoView({ block: 'center' });
+      onde.focus({ preventScroll: true });
       return;
     }
     var o = op;
     if (o.editando) {
       var velho = mesa.itens.filter(function (x) { return x.id === o.editando; })[0];
       if (velho) {
-        ['borda', 'sabor', 'sabores', 'extra', 'obs'].forEach(function (k) { delete velho[k]; });
+        ['borda', 'sabor', 'sabores', 'extra', 'obs', 'meio'].forEach(function (k) { delete velho[k]; });
         Object.assign(velho, l);
       }
       salvaMesa();
@@ -370,18 +434,17 @@
     if (vazia) { painelP.innerHTML = nada; painelD.innerHTML = desenhaPessoas() + '<p>Quando tiver item na mesa, aqui você marca quem comeu o quê.</p>'; poeFoco(foco); peMesa.innerHTML = '<button class="botao botao--forte botao--largo" type="button" data-acao="cardapio">Ver o cardápio</button>'; return; }
 
     $('#mesa-aviso').innerHTML = mesa.onde === 'mesa'
-      ? '<strong>Isto é só uma simulação.</strong> O pedido não foi feito. Para pedir, fale com o atendente.'
-      : '<strong>O pedido ainda não foi feito.</strong> Ele só vale depois que você mandar no WhatsApp e a loja responder.';
+      ? '<strong>Ainda não é um pedido.</strong> Para pedir, mostre ao atendente.'
+      : '<strong>Ainda não foi pedido.</strong> Só vale depois que você mandar no WhatsApp e a loja responder.';
     painelP.innerHTML = '<fieldset class="pergunta"><legend>Onde vai comer?</legend>' +
-      '<div class="pilulas">' + [['mesa', 'Aqui'], ['retirada', 'Vou retirar'], ['entrega', 'Entrega <b>+ ' + curto(taxaEntrega) + '</b>']].map(function (o) {
+      '<div class="pilulas pilulas--3">' + [['mesa', 'Aqui'], ['retirada', 'Vou retirar'], ['entrega', 'Entrega <b>+ ' + curto(taxaEntrega) + '</b>']].map(function (o) {
         return '<label><input type="radio" name="onde" value="' + o[0] + '" data-foco="onde-' + o[0] + '"' + (mesa.onde === o[0] ? ' checked' : '') + '><span>' + o[1] + '</span></label>';
-      }).join('') + '</div></fieldset><ul>' +
+      }).join('') + '</div></fieldset><ul class="bloco">' +
       mesa.itens.map(function (l) {
         var d = detalhe(l), n = esc(nomeLinha(l));
         return '<li class="linha"><div class="linha__cima"><div><p class="linha__nome">' + n + '</p>' + (d ? '<p class="linha__desc">' + esc(d) + '</p>' : '') + '</div><span class="linha__valor">' + reais(valorLinha(l)) + '</span></div>' +
-          '<div class="linha__baixo"><div class="passo"><button type="button" data-acao="menos" data-id="' + l.id + '" data-foco="menos-' + l.id + '" aria-label="' + (l.q > 1 ? 'Tirar um: ' : 'Tirar da mesa: ') + n + '">' + icone(l.q > 1 ? 'menos' : 'lixo') + '</button><output>' + l.q + '</output><button type="button" data-acao="mais" data-id="' + l.id + '" data-foco="mais-' + l.id + '" aria-label="Mais um: ' + n + '">' + icone('mais') + '</button></div>' +
-          '<button class="link" type="button" data-acao="editar" data-id="' + l.id + '" data-foco="editar-' + l.id + '" aria-label="Editar ' + n + '">Editar</button></div></li>';
-      }).join('') + '</ul>' + (mesa.onde === 'entrega' ? desenhaEndereco() : '') + '<p><button class="link" type="button" data-acao="limpar">Limpar a mesa</button></p>';
+          '<div class="linha__baixo"><button class="link" type="button" data-acao="editar" data-id="' + l.id + '" data-foco="editar-' + l.id + '" aria-label="Editar ' + n + '">Editar</button><div class="passo"><button type="button" data-acao="menos" data-id="' + l.id + '" data-foco="menos-' + l.id + '" aria-label="' + (l.q > 1 ? 'Tirar um: ' : 'Tirar da mesa: ') + n + '">' + icone(l.q > 1 ? 'menos' : 'lixo') + '</button><output>' + l.q + '</output><button type="button" data-acao="mais" data-id="' + l.id + '" data-foco="mais-' + l.id + '" aria-label="Mais um: ' + n + '">' + icone('mais') + '</button></div></div></li>';
+      }).join('') + '</ul>' + (mesa.onde === 'entrega' ? '<div class="bloco">' + desenhaEndereco() + '</div>' : '') + (mesa.onde === 'mesa' ? '' : '<div class="bloco">' + desenhaPagamento() + '</div>') + '<p class="limpa"><button class="link" type="button" data-acao="limpar">Limpar a mesa</button></p>';
 
     if (aba === 'pedido') {
       peMesa.innerHTML = '<p class="total"><span>Total' + (taxa() ? ' com entrega' : '') + '</span><b>' + reais(total()) + '</b></p>' + (mesa.onde === 'mesa'
@@ -389,7 +452,7 @@
         : '<button class="botao botao--forte botao--largo" type="button" data-acao="whatsapp">Mandar pedido no WhatsApp</button>' + (foraDaHora() ? '<p class="fora">Agora a loja deve estar fechada. Abre de terça a domingo, a partir das 17h30.</p>' : ''));
     } else {
       painelD.innerHTML = desenhaPessoas() +
-        '<h3 class="sub">Quem comeu o quê?</h3><p>Todo mundo já está marcado em tudo. Toque no nome para tirar quem não comeu.</p><ul id="quem"></ul><h3 class="sub">Cada um paga</h3><div id="conta"></div>';
+        '<h3 class="sub">Quem comeu o quê?</h3><p>Todo mundo já está marcado em tudo. Toque no nome para tirar quem não comeu.</p><ul class="bloco" id="quem"></ul><h3 class="sub">Cada um paga</h3><div id="conta"></div>';
       desenhaQuem();
       desenhaConta();
       peMesa.innerHTML = '<button class="botao botao--forte botao--largo" type="button" data-acao="copiar-divisao">Copiar a divisão</button>';
@@ -433,6 +496,56 @@
           '<p class="entrega__dica">O endereço fica guardado só neste celular.</p></div>') +
       '<p class="falta" id="falta-ende" role="alert" hidden></p>';
   }
+  /* ---------- pagamento: a chave Pix nunca fica no site, a loja passa na conversa ---------- */
+  var FORMAS = [['pix', 'Pix'], ['cartao', 'Cartão'], ['dinheiro', 'Dinheiro']];
+  function pag() { return mesa.pag || (mesa.pag = { forma: '' }); }
+  /* Cédulas que a pessoa deve ter para esse total: 49 vira 50 e 100. */
+  function notas() {
+    var t = total();
+    return [1000, 5000, 10000].map(function (n) { return Math.ceil(t / n) * n; }).filter(function (v, i, a) { return v > t && a.indexOf(v) === i; }).sort(function (a, b) { return a - b; }).slice(-2);
+  }
+  function desenhaPagamento() {
+    var g = pag(), h = '<fieldset class="pergunta"><legend>Como vai pagar?</legend><div class="pilulas pilulas--3">' + FORMAS.map(function (f) {
+      return '<label><input type="radio" name="forma" value="' + f[0] + '" data-foco="forma-' + f[0] + '"' + (g.forma === f[0] ? ' checked' : '') + '><span>' + f[1] + '</span></label>';
+    }).join('') + '</div></fieldset>';
+    if (g.forma === 'pix') h += '<p class="entrega__dica">A loja passa a chave Pix na conversa do WhatsApp.</p>';
+    if (g.forma === 'dinheiro') h += '<fieldset class="pergunta"><legend>Precisa de troco?</legend><div class="pilulas pilulas--3 notas">' +
+      '<button type="button" data-acao="certo" data-foco="certo" aria-pressed="' + !!g.certo + '">Não preciso</button>' + notas().map(function (v) {
+        return '<button type="button" data-acao="nota" data-v="' + v + '" data-foco="nota-' + v + '" aria-pressed="' + (g.valor === v) + '">Para ' + curto(v) + '</button>';
+      }).join('') + '</div></fieldset><div class="campo campo--curto"><label for="pag-valor">Ou escreva o valor</label><div class="dinheiro"><span aria-hidden="true">R$</span><input type="text" id="pag-valor" data-foco="pag-valor" inputmode="decimal" maxlength="8" autocomplete="off" placeholder="100" value="' + (g.valor ? (g.valor / 100).toFixed(2).replace('.', ',').replace(',00', '') : '') + '"></div></div><div id="troco" aria-live="polite">' + textoTroco() + '</div>';
+    return h + '<p class="falta" id="falta-pag" role="alert" hidden></p>';
+  }
+  function textoTroco() {
+    var g = pag(), t = total();
+    if (g.certo || g.valor === t) return '<p class="troco">Sem troco <b>' + reais(t) + '</b></p>';
+    if (!g.valor) return '';
+    if (g.valor < t) return '<p class="falta">Faltam ' + reais(t - g.valor) + ' para dar o total.</p>';
+    return '<p class="troco">Seu troco <b>' + reais(g.valor - t) + '</b></p>';
+  }
+  function faltaPagar() {
+    var g = pag();
+    if (!g.forma) return 'Escolha como vai pagar.';
+    if (g.forma !== 'dinheiro' || g.certo) return '';
+    if (!g.valor) return 'Diga com quanto vai pagar, ou toque em Não preciso.';
+    return g.valor < total() ? 'O valor é menor que o total.' : '';
+  }
+  function textoPagamento() {
+    var g = pag();
+    if (g.forma === 'pix') return ['*Pagamento: Pix*', 'Me mande a chave, por favor.'];
+    if (g.forma === 'cartao') return ['*Pagamento: cartão*'];
+    if (g.certo || g.valor === total()) return ['*Pagamento: dinheiro*', 'Valor certo, sem troco.'];
+    return ['*Pagamento: dinheiro*', 'Vou pagar com ' + reais(g.valor), '*Troco: ' + reais(g.valor - total()) + '*'];
+  }
+  painelP.addEventListener('input', function (e) {
+    if (e.target.id !== 'pag-valor') return;
+    var g = pag(), v = centavos(e.target.value);
+    delete g.certo;
+    if (v > 0) g.valor = v; else delete g.valor;
+    salvaMesa();
+    $('#troco').innerHTML = textoTroco();
+    $('#falta-pag').hidden = true;
+    $$('.notas button', painelP).forEach(function (b) { b.setAttribute('aria-pressed', !!g.valor && +b.dataset.v === g.valor); });
+  });
   function guardaEnde() { guarda('endereco', ende); }
   /* Escrita do jeito que se fala: maris acha Mariz, clovis acha Clóvis, tereza acha Teresa. */
   function somDe(t) { return semAcento(t).replace(/ç|ss/g, 's').replace(/z/g, 's').replace(/y/g, 'i').replace(/w/g, 'v').replace(/ph/g, 'f').replace(/h/g, '').replace(/ou/g, 'o').replace(/n(?=[pb])/g, 'm').replace(/([a-z])\1/g, '$1'); }
@@ -517,6 +630,8 @@
       t.push('*Entrega em Parelhas*', ende.rua + ', ' + ende.numero, 'Bairro: ' + ende.bairro);
       if (ende.ref) t.push('Referência: ' + ende.ref);
     }
+    t.push('');
+    t = t.concat(textoPagamento());
     return t.join('\n').replace(/\u00a0/g, ' ');
   }
   function mandaWhatsApp() {
@@ -530,6 +645,15 @@
         $('#e-' + falta[0]).closest('.campo').scrollIntoView({ block: 'center' });
         return;
       }
+    }
+    var semPagar = faltaPagar();
+    if (semPagar) {
+      var av = $('#falta-pag');
+      av.textContent = semPagar;
+      av.hidden = false;
+      av.closest('.bloco').scrollIntoView({ block: 'center' });
+      (pag().forma ? $('#pag-valor') : $('input[name="forma"]', painelP)).focus({ preventScroll: true });
+      return;
     }
     var url = 'https://wa.me/5584999642076?text=' + encodeURIComponent(textoPedido());
     var w = window.open(url, '_blank');
@@ -553,6 +677,8 @@
         if (l.q <= 0) mostraRecado(nomeLinha(l) + ' saiu da mesa', [desfaz]);
         break;
       case 'editar': abreOpcoes(l, id); return;
+      case 'certo': pag().certo = true; delete pag().valor; salvaMesa(); break;
+      case 'nota': pag().valor = +b.dataset.v; delete pag().certo; salvaMesa(); break;
       case 'limpar':
         if (!b.dataset.certeza) { b.dataset.certeza = 1; b.textContent = 'Toque de novo para tirar tudo'; return; }
         mesa.itens = []; salvaMesa(); mostraRecado('Mesa limpa', [desfaz]); break;
@@ -593,6 +719,7 @@
   $('#mesa').addEventListener('change', function (e) {
     var a = e.target;
     if (a.name === 'modo-ende') { ende.modo = a.value; guardaEnde(); desenhaMesa(); return; }
+    if (a.name === 'forma') { pag().forma = a.value; salvaMesa(); desenhaMesa(); $('#falta-pag').closest('.bloco').scrollIntoView({ block: 'nearest', behavior: calmo() ? 'auto' : 'smooth' }); return; }
     if (a.name === 'onde') { mesa.onde = a.value; salvaMesa(); desenhaMesa(); }
     if (a.dataset.linha) {
       var l = mesa.itens.filter(function (x) { return x.id === +a.dataset.linha; })[0];
@@ -696,8 +823,8 @@
     return r + (r === 1 ? ' real' : ' reais') + (m ? ' e ' + m + ' centavos' : '');
   }
   function textoDoItem(el) {
-    var t = $('.item__nome', el).textContent + '. ', d = $('.item__desc', el), p = produtos[el.id];
-    if (d) t += d.textContent + '. ';
+    var t = $('.item__nome', el).textContent + '. ', d = el.dataset.leva || ($('.item__desc', el) || {}).textContent, p = produtos[el.id];
+    if (d) t += d + '. ';
     if (p) t += p.variantes.map(function (v) { return ({ P: 'Pequena', M: 'Média', G: 'Grande' }[v.tam] || v.tam) + ' ' + dinheiroFalado(v.valor); }).join(', ');
     else { var v = $('.preco__valor', el); t += v ? dinheiroFalado(centavos(v.textContent)) : $('.preco', el).textContent; }
     return t;
@@ -750,7 +877,7 @@
   var alvos = $$('#lista-cardapio .item').map(function (el) {
     var c = el.closest('.categoria');
     var tamanhos = $$('.preco__tam', el).map(function (t) { return ({ P: 'pequena', M: 'media', G: 'grande' }[t.textContent]) || t.textContent; }).join(' ');
-    var t = [$('.item__nome', el).textContent, el.dataset.nome || '', ($('.item__desc', el) || {}).textContent || '', tamanhos].join(' ');
+    var t = [$('.item__nome', el).textContent, el.dataset.nome || '', el.dataset.leva || '', el.dataset.escolha === 'borda' ? 'meio a meio metade dois sabores' : '', ($('.item__desc', el) || {}).textContent || '', tamanhos].join(' ');
     var g = $('h3', c).textContent + ' ' + $('.categorias a[href="#' + c.id + '"]').textContent;
     function junto(x) { return palavras(x).join(' ') + ' ' + semAcento(x).replace(/[^a-z0-9 ]/g, ''); }
     return { el: el, palavras: palavras(t + ' ' + g), texto: junto(t), geral: junto(t + ' ' + g) };
@@ -777,6 +904,7 @@
         if (sim) { n++; if (a.el.querySelector('.toque, .promo__aviso') || !a.el.hasAttribute('data-info')) uteis++; }
       });
     }
+    $('#abre-meio').hidden = !!q.length && !/meio|metade/.test(semAcento(digitado));
     procura('texto');
     if (!uteis) procura('geral');
     if (!n) procura('geral', true);

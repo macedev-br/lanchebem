@@ -27,7 +27,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   <script>
     /* Aplica as preferências salvas antes da primeira pintura, para a tela não piscar. */
     (function (r) {
@@ -56,7 +56,7 @@
     "telephone": "+55 84 99964-2076",
     "servesCuisine": ["Pizza", "Lanches", "Tapioca", "Cuscuz"],
     "currenciesAccepted": "BRL",
-    "paymentAccepted": "Cartão, Pix",
+    "paymentAccepted": "Pix, Dinheiro, Cartão",
     "hasMenu": "https://macedev-br.github.io/lanchebem/#cardapio",
     "address": { "@type": "PostalAddress", "streetAddress": "Professor Aprígio, 176, Centro", "addressLocality": "Parelhas", "addressRegion": "RN", "postalCode": "59360-000", "addressCountry": "BR" },
     "geo": { "@type": "GeoCoordinates", "latitude": -6.6868942, "longitude": -36.6589791 },
@@ -70,7 +70,7 @@
   }
   </script>
   <script src="enderecos.js?v=13" defer></script>
-  <script src="main.js?v=15" defer></script>
+  <script src="main.js?v=16" defer></script>
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -130,7 +130,7 @@
     <section class="cardapio" id="cardapio" aria-labelledby="titulo-cardapio">
       <div class="largura cardapio__abre">
         <h2 id="titulo-cardapio">Cardápio</h2>
-        <p class="so-js">Toque nos preços para montar o pedido. Na mesa, mostre a lista ao atendente ou divida a conta. De casa, mande pelo WhatsApp. <strong>Nada vai sozinho para a cozinha.</strong></p>
+        <p class="so-js">Toque no preço para montar o pedido. De casa, mande pelo WhatsApp. Na mesa, mostre ao atendente. <strong>Nada vai sozinho para a cozinha.</strong></p>
       </div>
 
       <div class="barra">
@@ -160,53 +160,56 @@
 
         <section class="categoria" id="pizzas-tradicionais" aria-labelledby="t-pizzas-tradicionais">
           <div class="categoria__topo"><h3 id="t-pizzas-tradicionais">Pizzas tradicionais</h3></div>
+          <p class="categoria__nota">Todas levam milho, orégano, mussarela, azeitona e tomate.</p>
+          <noscript><p class="categoria__nota">A pizza G pode ser meio a meio, com até 2 sabores. Vale o preço do sabor mais caro.</p></noscript>
+          <button class="meio so-js" type="button" id="abre-meio">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-10 50 50)"><path d="M4 47a46 46 0 0 1 92 0z" class="meio__a"/><path d="M4 53a46 46 0 0 0 92 0z" class="meio__b"/></g></svg>
+            <span class="meio__texto"><strong>Pizza G meio a meio</strong><span>Escolha 2 sabores. Vale o preço do mais caro.</span></span><svg class="ic" aria-hidden="true"><use href="#ic-mais"/></svg>
+          </button>
           <ul class="itens">
-            <li class="item item--3" id="pizza-mista" data-escolha="borda" data-nome="Pizza mista">
+            <li class="item item--3" id="pizza-mista" data-escolha="borda" data-leva="Presunto, milho, orégano, mussarela, azeitona e tomate" data-nome="Pizza mista">
               <div class="item__texto">
                 <h4 class="item__nome">Mista</h4>
-                <p class="item__desc">Presunto, milho, orégano, mussarela, azeitona e tomate</p>
+                <p class="item__desc">Presunto</p>
               </div>
               <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">22</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">28</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">34</span></li></ul>
             </li>
-            <li class="item item--3" id="pizza-calabresa" data-escolha="borda" data-nome="Pizza de calabresa">
+            <li class="item item--3" id="pizza-calabresa" data-escolha="borda" data-leva="Calabresa, milho, orégano, mussarela, azeitona e tomate" data-nome="Pizza de calabresa">
               <div class="item__texto">
                 <h4 class="item__nome">Calabresa</h4>
-                <p class="item__desc">Calabresa, milho, orégano, mussarela, azeitona e tomate</p>
               </div>
               <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">22</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">28</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">34</span></li></ul>
             </li>
-            <li class="item item--3" id="pizza-frango" data-escolha="borda" data-nome="Pizza de frango">
+            <li class="item item--3" id="pizza-frango" data-escolha="borda" data-leva="Frango, milho, orégano, mussarela, azeitona e tomate" data-nome="Pizza de frango">
               <div class="item__texto">
                 <h4 class="item__nome">Frango</h4>
-                <p class="item__desc">Frango, milho, orégano, mussarela, azeitona e tomate</p>
               </div>
               <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">22</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">28</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">34</span></li></ul>
             </li>
-            <li class="item item--3" id="pizza-portuguesa" data-escolha="borda" data-nome="Pizza portuguesa">
+            <li class="item item--3" id="pizza-portuguesa" data-escolha="borda" data-leva="Presunto, ovo, cebola, milho, orégano, mussarela, azeitona e tomate" data-nome="Pizza portuguesa">
               <div class="item__texto">
                 <h4 class="item__nome">Portuguesa</h4>
-                <p class="item__desc">Presunto, ovo, cebola, milho, orégano, mussarela, azeitona e tomate</p>
+                <p class="item__desc">Presunto, ovo e cebola</p>
               </div>
               <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">22</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">28</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">34</span></li></ul>
             </li>
-            <li class="item item--3" id="pizza-4-queijos" data-escolha="borda" data-nome="Pizza 4 queijos">
+            <li class="item item--3" id="pizza-4-queijos" data-escolha="borda" data-leva="Mussarela, parmesão, cheddar, catupiry, milho, orégano, azeitona e tomate" data-nome="Pizza 4 queijos">
               <div class="item__texto">
                 <h4 class="item__nome">4 queijos</h4>
-                <p class="item__desc">Mussarela, parmesão, cheddar, catupiry, milho, orégano, azeitona e tomate</p>
+                <p class="item__desc">Mussarela, parmesão, cheddar e catupiry</p>
               </div>
               <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">22</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">28</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">34</span></li></ul>
             </li>
-            <li class="item item--3" id="pizza-bacon" data-escolha="borda" data-nome="Pizza de bacon">
+            <li class="item item--3" id="pizza-bacon" data-escolha="borda" data-leva="Bacon, milho, orégano, mussarela, azeitona e tomate" data-nome="Pizza de bacon">
               <div class="item__texto">
                 <h4 class="item__nome">Bacon</h4>
-                <p class="item__desc">Bacon, milho, orégano, mussarela, azeitona e tomate</p>
               </div>
               <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">30</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">35</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">40</span></li></ul>
             </li>
-            <li class="item item--3" id="pizza-carne" data-escolha="borda" data-nome="Pizza de carne">
+            <li class="item item--3" id="pizza-carne" data-escolha="borda" data-leva="Carne de sol assada, milho, orégano, mussarela, azeitona e tomate" data-nome="Pizza de carne">
               <div class="item__texto">
                 <h4 class="item__nome">Carne</h4>
-                <p class="item__desc">Carne de sol assada, milho, orégano, mussarela, azeitona e tomate</p>
+                <p class="item__desc">Carne de sol assada</p>
               </div>
               <ul class="precos"><li class="preco"><span class="preco__tam">P</span> <span class="preco__rs">R$</span> <span class="preco__valor">30</span></li><li class="preco"><span class="preco__tam">M</span> <span class="preco__rs">R$</span> <span class="preco__valor">35</span></li><li class="preco"><span class="preco__tam">G</span> <span class="preco__rs">R$</span> <span class="preco__valor">40</span></li></ul>
             </li>
@@ -530,7 +533,7 @@
           <div><dt>Horário</dt><dd>Terça a quinta, das 17h30 às 22h. Sexta, até as 22h30. Sábado e domingo, até as 23h.</dd></div>
           <div><dt>De casa</dt><dd>Monte o pedido no cardápio e mande pelo WhatsApp, para entrega ou retirada. Se preferir, chame direto: <a href="https://wa.me/5584999642076">(84)&nbsp;99964-2076</a></dd></div>
           <div><dt>Taxa de entrega</dt><dd>R$&nbsp;<span id="taxa-entrega">3,00</span>, ou retire na loja</dd></div>
-          <div><dt>Pagamento</dt><dd>Todos os cartões e Pix</dd></div>
+          <div><dt>Pagamento</dt><dd>Pix, dinheiro e todos os cartões</dd></div>
           <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/lanchebem._/">@lanchebem._</a></dd></div>
         </dl>
         <div class="frente so-js">
@@ -610,7 +613,7 @@
     <form method="dialog" id="form-opcoes">
       <div class="folha__topo"><h2 id="titulo-opcoes"></h2><button class="botao-ic" type="button" data-fecha aria-label="Fechar sem somar"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
       <div class="folha__corpo" id="corpo-opcoes"></div>
-      <div class="folha__pe"><button class="botao botao--forte botao--largo" type="submit" id="somar"></button></div>
+      <div class="folha__pe pe-opcoes"><div id="qtd"></div><button class="botao botao--forte" type="submit" id="somar"></button></div>
     </form>
   </dialog>
 

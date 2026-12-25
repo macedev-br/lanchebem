@@ -1,6 +1,6 @@
 # Lanche Bem
 
-<a href="https://macedev-br.github.io/lanchebem/"><img src=".github/readme/telas.webp" alt="Quatro telas do site no celular: abertura com a caixa de pizza, cardápio, escolha do sabor e divisão da conta" width="100%"></a>
+<a href="https://macedev-br.github.io/lanchebem/"><img src=".github/readme/telas.webp" alt="Quatro telas do site no celular: abertura com a caixa de pizza, cardápio, pizza meio a meio e forma de pagamento com troco" width="100%"></a>
 
 Site do cardápio da Lanchonete e Pizzaria Lanche Bem, no Centro de Parelhas (RN). Foi feito para abrir no celular pelo QR Code da mesa.
 
@@ -8,9 +8,9 @@ Site do cardápio da Lanchonete e Pizzaria Lanche Bem, no Centro de Parelhas (RN
 
 ## O que dá para fazer
 
-- **Montar o pedido:** sabor, tamanho e borda, com o total somando na hora.
+- **Montar o pedido:** sabor, tamanho e borda, com o total somando na hora. A pizza G pode ser meio a meio, e vale o preço do sabor mais caro.
 - **Dividir a conta:** cada pessoa da mesa marca o que comeu.
-- **Pedir para entregar ou retirar:** o texto sai pronto no WhatsApp da loja, com endereço e total. Quem envia é a pessoa.
+- **Pedir para entregar ou retirar:** o texto sai pronto no WhatsApp da loja, com endereço, total, forma de pagamento e troco. Quem envia é a pessoa.
 - **Ler com conforto:** letra maior, alto contraste, modo escuro, menos movimento e leitura em voz alta.
 - **Passar o tempo:** um joguinho de empilhar pizza enquanto o pedido não chega.
 - **Conhecer a casa:** as fotos antigas, do Bar do Dezinho até hoje.
