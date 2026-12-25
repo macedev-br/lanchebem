@@ -16,7 +16,7 @@ No site dá para ver o cardápio, montar o pedido, dividir a conta e mandar tudo
 
 A pizza já vem com borda de catupiry, sem custo, inclusive a promocional.
 
-A pizza tradicional tamanho G pode ser meio a meio, com até 2 sabores. Vale o preço do sabor mais caro: metade 4 queijos (R$ 34) e metade carne (R$ 40) sai por R$ 40.
+A pizza tradicional tamanho G pode ser meio a meio, com até 2 sabores. Vale o preço do sabor mais caro: metade 4 queijos (R$ 34) e metade carne (R$ 40) sai por R$ 40. A pizza grande promocional também pode ser meio a meio, com 2 dos 4 sabores dela, por R$ 28.
 
 Refrigerantes: Coca-Cola ou Guaraná, conforme o que tiver no dia.
 
@@ -32,7 +32,7 @@ Refrigerantes: Coca-Cola ou Guaraná, conforme o que tiver no dia.
 
 ## Pizzas promocionais
 
-- Pizza grande: R$ 28. Frango, 3 queijos, presunto ou calabresa. Tamanho G. Não acompanha mussarela e azeitona.
+- Pizza grande: R$ 28. Frango, 3 queijos, presunto ou calabresa. Tamanho G. Pode ser meio a meio. Não acompanha mussarela e azeitona.
 - Mini pizza: R$ 5
 - Fatia de pizza: Consultar
 

@@ -35,6 +35,7 @@
       escolha: d.escolha || '',
       borda: d.escolha === 'borda' || 'borda' in d,
       pizza: d.escolha === 'borda',
+      meia: 'meio' in d,
       curto: $('.item__nome', el).textContent,
       leva: d.leva || '',
       marca: 'marca' in d,
@@ -73,7 +74,8 @@
       bordas.push({ nome: n.charAt(0).toUpperCase() + n.slice(1), valor: v ? centavos(v.textContent) : 0 });
     });
   });
-  /* Meio a meio: só pizza tradicional, só tamanho G, até 2 sabores. Vale o preço do sabor mais caro. */
+  /* Meio a meio: só pizza tradicional, só tamanho G, até 2 sabores. Vale o preço do sabor mais caro.
+     A promocional também pode, com 2 dos sabores dela, e o preço não muda (l.sabor e l.sabor2). */
   var pizzas = Object.keys(produtos).filter(function (id) { return produtos[id].pizza; });
   function varianteG(p) { return p.variantes.findIndex(function (v) { return v.tam === 'G'; }); }
   function precoG(id) { var p = produtos[id]; return p.variantes[varianteG(p)].valor; }
@@ -99,11 +101,12 @@
   function taxa() { return mesa.onde === 'entrega' && mesa.itens.length ? taxaEntrega : 0; }
   function total() { return mesa.itens.reduce(function (s, l) { return s + valorLinha(l); }, 0) + taxa(); }
   function quantos() { return mesa.itens.reduce(function (s, l) { return s + l.q; }, 0); }
-  function nomeLinha(l) { if (l.meio) return 'Pizza meio a meio, G'; var p = produtos[l.p], v = p.variantes[l.v]; return p.nome + (v.tam ? ', ' + v.tam : ''); }
+  function nomeLinha(l) { if (l.meio) return 'Pizza meio a meio, G'; var p = produtos[l.p], v = p.variantes[l.v]; return p.nome + (l.sabor2 !== undefined ? ', meio a meio' : '') + (v.tam ? ', ' + v.tam : ''); }
   function detalhe(l) {
     var p = produtos[l.p], d = [];
     if (l.meio) d.push('Metade ' + p.curto.toLowerCase() + ', metade ' + produtos[l.meio].curto.toLowerCase());
-    if (l.sabor !== undefined) d.push(p.sabores[l.sabor] + (p.marca && l.sabor < p.sabores.length - 1 ? ', se tiver' : ''));
+    if (l.sabor2 !== undefined) d.push('Metade ' + p.sabores[l.sabor].toLowerCase() + ', metade ' + p.sabores[l.sabor2].toLowerCase());
+    else if (l.sabor !== undefined) d.push(p.sabores[l.sabor] + (p.marca && l.sabor < p.sabores.length - 1 ? ', se tiver' : ''));
     if (l.sabores) d.push(l.sabores.map(function (i, n) { return n ? p.sabores[i].toLowerCase() : p.sabores[i]; }).join(', '));
     if (p.borda) { var b = bordas[l.borda || 0]; d.push(b.sem ? 'Sem recheio na borda' : 'Borda: ' + b.nome.toLowerCase()); }
     if (l.extra) d.push(l.extra + (l.extra > 1 ? ' adicionais de sabor' : ' adicional de sabor'));
@@ -111,7 +114,7 @@
     return d.join('. ');
   }
   function mesmaLinha(a, b) {
-    var k = function (l) { return JSON.stringify([l.p, l.meio || '', l.v, l.borda || 0, l.sabor, l.sabores, l.extra || 0, l.obs || '', l.quem || null, l.solta || 0]); };
+    var k = function (l) { return JSON.stringify([l.p, l.meio || '', l.v, l.borda || 0, l.sabor, l.sabor2, l.sabores, l.extra || 0, l.obs || '', l.quem || null, l.solta || 0]); };
     return k(a) === k(b);
   }
   function poe(l) {
@@ -224,7 +227,7 @@
     voa(botao, reais(unidade(l) * q));
     var acoes = [['Desfazer', function () { muda(l.id, -q); }]], p = produtos[l.p];
     if (!p.escolha) acoes.unshift(['Editar', function () { abreOpcoes(l, l.id); }]);
-    mostraRecado(nomeLinha(l) + (l.sabor !== undefined && !p.marca ? ' de ' + p.sabores[l.sabor].toLowerCase() : '') + ' na mesa', acoes);
+    mostraRecado(nomeLinha(l) + (l.sabor !== undefined && l.sabor2 === undefined && !p.marca ? ' de ' + p.sabores[l.sabor].toLowerCase() : '') + ' na mesa', acoes);
   }
   function muda(id, dif) {
     var i = mesa.itens.findIndex(function (l) { return l.id === id; });
@@ -260,12 +263,13 @@
   }
   function abreOpcoes(l, editando, botao, soMeio) {
     var p = produtos[l.p], h = '';
-    op = { p: p, editando: editando, botao: botao, q: l.q, extra: l.extra || 0, soMeio: !!soMeio, meio: !!(soMeio || l.meio), metades: soMeio ? [] : l.meio ? [l.p, l.meio] : [l.p] };
+    op = { p: p, editando: editando, botao: botao, q: l.q, extra: l.extra || 0, soMeio: !!soMeio, meio: !!(soMeio || l.meio || l.sabor2 !== undefined), metades: soMeio ? [] : l.meio ? [l.p, l.meio] : [l.p] };
+    if (p.meia) op.metades = [l.sabor, l.sabor2].filter(function (i) { return i !== undefined; });
     $('#titulo-opcoes').textContent = soMeio ? 'Pizza G meio a meio' : p.nome;
     if (p.leva && !op.meio) h += '<p class="leva">' + esc(p.leva) + '</p>';
     if (p.variantes.length > 1 && !soMeio) h += '<fieldset class="pergunta"><legend>Tamanho</legend>' + pilulas('radio', 'v', p.variantes.map(function (v) { return esc(v.tam) + ' <b>' + curto(v.valor) + '</b>'; }), [l.v], p.variantes.length) + '</fieldset>';
-    if (p.pizza) h += '<div id="meia"></div>';
-    if (p.escolha === 'sabor') h += '<fieldset class="pergunta"><legend>' + (p.marca ? 'Qual refrigerante? <small>Às vezes uma marca acaba. A loja confirma se ainda tem.</small>' : 'Sabor') + '</legend>' + pilulas('radio', 'sabor', p.sabores.map(esc), l.sabor === undefined ? [] : [l.sabor], 2) + '</fieldset>';
+    if (p.pizza || p.meia) h += '<div id="meia"></div>';
+    if (p.escolha === 'sabor' && !p.meia) h += '<fieldset class="pergunta"><legend>' + (p.marca ? 'Qual refrigerante? <small>Às vezes uma marca acaba. A loja confirma se ainda tem.</small>' : 'Sabor') + '</legend>' + pilulas('radio', 'sabor', p.sabores.map(esc), l.sabor === undefined ? [] : [l.sabor], 2) + '</fieldset>';
     if (p.escolha === 'sabores') h += '<fieldset class="pergunta"><legend>Sabores <small>' + p.inclusos + ' já estão no preço. Cada sabor a mais custa ' + reais(p.adicional) + '.</small></legend>' + pilulas('checkbox', 'sabores', p.sabores.map(esc), l.sabores || [], 2) + '</fieldset>';
     if (p.borda) h += '<fieldset class="pergunta"><legend>Borda <small>A pizza já vem com ' + bordas[0].nome.toLowerCase() + '. Troque só se quiser outra.</small></legend>' + pilulas('radio', 'borda', bordas.map(function (b) { return esc(b.nome) + (b.sem ? '' : ' <b>' + (b.valor ? '+ ' + curto(b.valor) : 'grátis') + '</b>'); }), [l.borda || 0], 2) + '</fieldset>';
     if (p.extra) h += '<div class="pergunta pergunta--lado"><label id="r-extra">Adicional de sabor <small>' + reais(p.extra) + ' cada</small></label>' + passo('extra', op.extra, 'adicional') + '</div>';
@@ -280,36 +284,39 @@
   }
   /* A pizza partida ao meio mostra os 2 sabores e de onde sai o preço. */
   function tamanhoAtual() { return op.soMeio ? varianteG(op.p) : +(new FormData(form).get('v') || 0); }
-  function noMeio() { return op.p.pizza && op.meio && tamanhoAtual() === varianteG(op.p); }
+  function noMeio() { return op.meio && (op.p.meia || (op.p.pizza && tamanhoAtual() === varianteG(op.p))); }
+  function opcoesMeio() { return op.p.meia ? op.p.sabores.map(function (s, i) { return i; }) : pizzas; }
+  function nomeMetade(x) { return op.p.meia ? op.p.sabores[x] : produtos[x].curto; }
   function desenhaMeia() {
     var m = $('#meia');
     if (!m) return;
-    if (tamanhoAtual() !== varianteG(op.p)) { m.innerHTML = '<p class="leva">Quer dois sabores? O meio a meio é só no tamanho G.</p>'; return; }
-    m.innerHTML = (op.soMeio ? '' : '<fieldset class="pergunta"><legend>Quantos sabores?</legend>' + pilulas('radio', 'meio', ['Só ' + esc(op.p.curto.toLowerCase()), 'Meio a meio'], [op.meio ? 1 : 0], 2) + '</fieldset>') +
+    corpoOp.appendChild($('#falta')); /* o aviso pode ter ido para dentro do trecho que vai ser refeito */
+    if (op.p.pizza && tamanhoAtual() !== varianteG(op.p)) { m.innerHTML = '<p class="leva">Quer dois sabores? O meio a meio é só no tamanho G.</p>'; return; }
+    m.innerHTML = (op.soMeio ? '' : '<fieldset class="pergunta"><legend>Quantos sabores?</legend>' + pilulas('radio', 'meio', [op.p.meia ? 'Um sabor' : 'Só ' + esc(op.p.curto.toLowerCase()), 'Meio a meio'], [op.meio ? 1 : 0], 2) + '</fieldset>') +
       (op.meio ? '<fieldset class="pergunta"><legend>Escolha os 2 sabores</legend><div class="partida" id="partida"></div>' +
-        pilulas('checkbox', 'metade', pizzas.map(function (id) { return esc(produtos[id].curto) + ' <b>' + curto(precoG(id)) + '</b>'; }), op.metades.map(function (id) { return pizzas.indexOf(id); }), 2) + '</fieldset>' : '');
+        pilulas('checkbox', 'metade', opcoesMeio().map(function (x) { return esc(nomeMetade(x)) + (op.p.meia ? '' : ' <b>' + curto(precoG(x)) + '</b>'); }), op.metades.map(function (x) { return opcoesMeio().indexOf(x); }), 2) + '</fieldset>'
+        : op.p.meia ? '<fieldset class="pergunta"><legend>Sabor</legend>' + pilulas('radio', 'sabor', op.p.sabores.map(esc), op.metades.slice(0, 1), 2) + '</fieldset>' : '');
     desenhaPartida();
   }
   function desenhaPartida() {
     var alvo = $('#partida');
     if (!alvo) return;
-    var a = op.metades[0], b = op.metades[1];
-    function nome(id) { return id ? esc(produtos[id].curto) : 'Escolha'; }
-    var texto = 'Toque em 2 sabores.';
-    if (a && !b) texto = 'Falta um sabor.';
-    if (a && b) {
+    var a = op.metades[0], b = op.metades[1], temA = a !== undefined, temB = b !== undefined;
+    var texto = temA ? 'Falta um sabor.' : 'Toque em 2 sabores.';
+    if (temB && op.p.meia) texto = '<b>' + curto(op.p.variantes[0].valor) + '</b>Metade de cada, pelo mesmo preço.';
+    else if (temB) {
       var pa = precoG(a), pb = precoG(b);
       texto = '<b>' + curto(Math.max(pa, pb)) + '</b>' + (pa === pb ? 'Os dois sabores têm o mesmo preço.' : 'Vale o preço do mais caro: ' + esc(produtos[pa > pb ? a : b].curto.toLowerCase()) + '.');
     }
     alvo.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-8 100 100)">' +
-      '<path class="partida__a' + (a ? '' : ' falta-metade') + '" d="M8 96a92 92 0 0 1 184 0z"/><path class="partida__b' + (b ? '' : ' falta-metade') + '" d="M8 104a92 92 0 0 0 184 0z"/>' +
-      '<text x="100" y="69">' + nome(a) + '</text><text x="100" y="149">' + nome(b) + '</text></g></svg><p aria-live="polite">' + texto + '</p>';
+      '<path class="partida__a' + (temA ? '' : ' falta-metade') + '" d="M8 96a92 92 0 0 1 184 0z"/><path class="partida__b' + (temB ? '' : ' falta-metade') + '" d="M8 104a92 92 0 0 0 184 0z"/>' +
+      '<text x="100" y="69">' + (temA ? esc(nomeMetade(a)) : 'Escolha') + '</text><text x="100" y="149">' + (temB ? esc(nomeMetade(b)) : 'Escolha') + '</text></g></svg><p aria-live="polite">' + texto + '</p>';
   }
   function trocaMetade(campo) {
-    var id = pizzas[+campo.value];
+    var id = opcoesMeio()[+campo.value];
     if (!campo.checked) op.metades = op.metades.filter(function (x) { return x !== id; });
     else { if (op.metades.length > 1) op.metades.pop(); op.metades.push(id); }
-    $$('input[name="metade"]', corpoOp).forEach(function (c) { c.checked = op.metades.indexOf(pizzas[+c.value]) >= 0; });
+    $$('input[name="metade"]', corpoOp).forEach(function (c) { c.checked = op.metades.indexOf(opcoesMeio()[+c.value]) >= 0; });
     desenhaPartida();
   }
   $('#abre-meio').addEventListener('click', function () { var p = produtos[pizzas[0]]; abreOpcoes({ p: p.id, v: varianteG(p), q: 1 }, null, this, true); });
@@ -328,7 +335,11 @@
     if (p.escolha === 'sabor' && f.get('sabor') !== null) l.sabor = +f.get('sabor');
     if (p.escolha === 'sabores') l.sabores = f.getAll('sabores').map(Number);
     if (op.extra) l.extra = op.extra;
-    if (noMeio()) {
+    if (noMeio() && p.meia) {
+      var s = op.metades.slice().sort();
+      if (s.length) l.sabor = s[0];
+      if (s.length > 1) l.sabor2 = s[1];
+    } else if (noMeio()) {
       l.v = varianteG(p);
       var m = op.metades.slice().sort(function (a, b) { return pizzas.indexOf(a) - pizzas.indexOf(b); });
       if (m[0]) l.p = m[0];
@@ -340,12 +351,13 @@
   }
   function contaOpcoes() {
     var l = leOpcoes();
-    $('#somar').textContent = noMeio() && !l.meio ? 'Escolha os 2 sabores' : (op.editando ? 'Salvar ' : 'Somar ') + reais(valorLinha(l));
+    $('#somar').textContent = noMeio() && op.metades.length < 2 ? 'Escolha os 2 sabores' : (op.editando ? 'Salvar ' : 'Somar ') + reais(valorLinha(l));
   }
   corpoOp.addEventListener('change', function (e) {
     var n = e.target.name;
     $('#falta').hidden = true;
     if (n === 'metade') trocaMetade(e.target);
+    if (n === 'sabor' && op.p.meia) op.metades = [+e.target.value];
     if (n === 'meio') { op.meio = e.target.value === '1'; desenhaMeia(); $('input[name="meio"]:checked', corpoOp).focus({ preventScroll: true }); }
     if (n === 'v') desenhaMeia();
     contaOpcoes();
@@ -362,12 +374,12 @@
     e.preventDefault();
     var l = leOpcoes(), falta = '';
     if (op.p.escolha === 'sabor' && l.sabor === undefined) falta = op.p.marca ? 'Escolha o refrigerante.' : 'Escolha um sabor.';
-    if (noMeio() && !l.meio) falta = op.metades.length ? 'Falta escolher o outro sabor.' : 'Escolha os 2 sabores.';
+    if (noMeio() && op.metades.length < 2) falta = op.metades.length ? 'Falta escolher o outro sabor.' : 'Escolha os 2 sabores.';
     if (op.p.escolha === 'sabores' && !l.sabores.length) falta = 'Escolha pelo menos um sabor.';
     if (falta) {
       $('#falta').textContent = falta;
       $('#falta').hidden = false;
-      var onde = $('input[name="metade"]', corpoOp) || $('input', corpoOp);
+      var onde = $('input[name="metade"]', corpoOp) || $('input[name^="sabor"]', corpoOp) || $('input', corpoOp);
       onde.closest('fieldset').appendChild($('#falta'));
       onde.closest('fieldset').scrollIntoView({ block: 'center' });
       onde.focus({ preventScroll: true });
@@ -377,7 +389,7 @@
     if (o.editando) {
       var velho = mesa.itens.filter(function (x) { return x.id === o.editando; })[0];
       if (velho) {
-        ['borda', 'sabor', 'sabores', 'extra', 'obs', 'meio'].forEach(function (k) { delete velho[k]; });
+        ['borda', 'sabor', 'sabor2', 'sabores', 'extra', 'obs', 'meio'].forEach(function (k) { delete velho[k]; });
         Object.assign(velho, l);
       }
       salvaMesa();
@@ -877,7 +889,7 @@
   var alvos = $$('#lista-cardapio .item').map(function (el) {
     var c = el.closest('.categoria');
     var tamanhos = $$('.preco__tam', el).map(function (t) { return ({ P: 'pequena', M: 'media', G: 'grande' }[t.textContent]) || t.textContent; }).join(' ');
-    var t = [$('.item__nome', el).textContent, el.dataset.nome || '', el.dataset.leva || '', el.dataset.escolha === 'borda' ? 'meio a meio metade dois sabores' : '', ($('.item__desc', el) || {}).textContent || '', tamanhos].join(' ');
+    var t = [$('.item__nome', el).textContent, el.dataset.nome || '', el.dataset.leva || '', el.dataset.escolha === 'borda' || 'meio' in el.dataset ? 'meio a meio metade dois sabores' : '', ($('.item__desc', el) || {}).textContent || '', tamanhos].join(' ');
     var g = $('h3', c).textContent + ' ' + $('.categorias a[href="#' + c.id + '"]').textContent;
     function junto(x) { return palavras(x).join(' ') + ' ' + semAcento(x).replace(/[^a-z0-9 ]/g, ''); }
     return { el: el, palavras: palavras(t + ' ' + g), texto: junto(t), geral: junto(t + ' ' + g) };
