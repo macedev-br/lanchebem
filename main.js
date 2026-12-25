@@ -442,7 +442,7 @@
     });
     painelP.hidden = aba !== 'pedido';
     painelD.hidden = aba !== 'dividir';
-    var nada = '<div class="vazia"><img src="assets/img/mascote.webp" width="640" height="561" alt=""><p><strong>A mesa está vazia</strong>Toque nos preços do cardápio e tudo aparece aqui, somado. Depois dá para marcar quem comeu o quê e ver quanto fica para cada um.</p></div>';
+    var nada = '<div class="vazia"><img src="assets/img/mascote' + (document.documentElement.dataset.festa === 'natal' ? '-natal.webp" width="640" height="691' : '.webp" width="640" height="561') + '" alt=""><p><strong>A mesa está vazia</strong>Toque nos preços do cardápio e tudo aparece aqui, somado. Depois dá para marcar quem comeu o quê e ver quanto fica para cada um.</p></div>';
     if (vazia) { painelP.innerHTML = nada; painelD.innerHTML = desenhaPessoas() + '<p>Quando tiver item na mesa, aqui você marca quem comeu o quê.</p>'; poeFoco(foco); peMesa.innerHTML = '<button class="botao botao--forte botao--largo" type="button" data-acao="cardapio">Ver o cardápio</button>'; return; }
 
     $('#mesa-aviso').innerHTML = mesa.onde === 'mesa'
@@ -1042,7 +1042,7 @@
     if (window.LancheBemJogo) { requestAnimationFrame(inicia); return; }
     if (jogoPronto) return;
     var s = jogoPronto = document.createElement('script');
-    s.src = 'jogo.js?v=13';
+    s.src = 'jogo.js?v=14';
     s.onload = inicia;
     s.onerror = function () { jogoPronto = null; s.remove(); $('#jogo-area').innerHTML = '<div class="jogo__tela"><h3>O jogo não carregou</h3><p>Confira a internet, feche e abra de novo.</p></div>'; };
     document.head.appendChild(s);

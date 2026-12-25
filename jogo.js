@@ -3,7 +3,7 @@
   'use strict';
   var area, tela, ctx, op, L, A, dpr, quadro = 0, antes = 0;
   var mascote = new Image();
-  mascote.src = 'assets/img/mascote.webp';
+  mascote.src = document.documentElement.dataset.festa === 'natal' ? 'assets/img/mascote-natal.webp' : 'assets/img/mascote.webp';
 
   var ALT = 26, BASE = 150, CORES = [['#F6DDAF', '#C99C5B', '#E3BE82'], ['#FFE08A', '#D79A12', '#FFC42E'], ['#FFFDF6', '#CDBB93', '#FFF6E0']];
   var caixas, sobras, atual, estado, camera, pontos, combo, brilho, queda, tremor;

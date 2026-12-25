@@ -27,7 +27,8 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="festa.css?v=1">
   <script>
     /* Aplica as preferências salvas antes da primeira pintura, para a tela não piscar. */
     (function (r) {
@@ -40,6 +41,10 @@
       if (p.voz) r.dataset.voz = 'sim';
       if (!location.hash && !(function () { try { var v = sessionStorage.lanchebem; sessionStorage.lanchebem = 1; return v; } catch (e) {} })()) r.classList.add('entrada');
       if (p.calmo === undefined ? matchMedia('(prefers-reduced-motion: reduce)').matches : p.calmo) r.dataset.movimento = 'menos';
+      /* Datas festivas, no horário de Parelhas. Para ver fora da data: ?festa=natal */
+      var hoje = new Date(Date.now() - 108e5).toISOString().slice(0, 10), teste = /[?&]festa=(\w+)/.exec(location.search);
+      var festa = teste ? teste[1] : hoje >= '2026-12-25' && hoje <= '2026-12-27' ? 'natal' : '';
+      if (festa === 'natal') r.dataset.festa = festa;
     })(document.documentElement);
   </script>
   <script type="application/ld+json">
@@ -70,7 +75,8 @@
   }
   </script>
   <script src="enderecos.js?v=13" defer></script>
-  <script src="main.js?v=19" defer></script>
+  <script src="main.js?v=20" defer></script>
+  <script src="festa.js?v=1" defer></script>
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
