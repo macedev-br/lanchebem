@@ -26,7 +26,7 @@
     var d = document.createElement('div'), h = '', n = 0;
     d.className = 'pisca';
     d.setAttribute('aria-hidden', 'true');
-    for (var i = 0; i < Math.ceil(screen.width * 1.2 / 144) + 1; i++) {
+    for (var i = 0; i < Math.ceil(Math.max(screen.width, innerWidth, 1600) * 1.2 / 144); i++) {
       h += '<svg viewBox="0 0 144 38"><path d="M0 2Q72 30 144 2"/>';
       [[22, 9], [58, 15], [94, 14], [128, 7]].forEach(function (p) {
         var c = CORES[n++ % 4];
