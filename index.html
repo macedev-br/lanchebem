@@ -27,7 +27,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/atkinson-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
   <script>
     /* Aplica as preferências salvas antes da primeira pintura, para a tela não piscar. */
     (function (r) {
@@ -70,10 +70,12 @@
   }
   </script>
   <script src="enderecos.js?v=13" defer></script>
-  <script src="main.js?v=18" defer></script>
+  <script src="main.js?v=19" defer></script>
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="ic-antes" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="ic-depois" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
     <symbol id="ic-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="ic-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="ic-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -549,19 +551,20 @@
       </div>
       <div class="fotos" id="fotos" role="group" aria-label="Fotos da história da Lanche Bem" tabindex="0">
         <ul>
-          <li><figure><a href="assets/img/historia/anuncio-bar-do-dezinho.webp"><img src="assets/img/historia/anuncio-bar-do-dezinho.webp" width="716" height="880" alt="Anúncio antigo em preto e branco, com fotos de clientes e o texto: Bar do Dezinho, o ambiente preferido pela juventude parelhense. Drinks, música jovem, lanches diversos. Churrascaria Macedo, churrasco bovino e de galeto." loading="lazy" decoding="async"></a><figcaption>Anúncio do Bar do Dezinho e da Churrascaria Macedo</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/anuncio-bar-do-dezinho.webp?v=2"><img src="assets/img/historia/anuncio-bar-do-dezinho.webp?v=2" width="671" height="840" alt="Anúncio antigo em preto e branco, com fotos de clientes e o texto: Bar do Dezinho, o ambiente preferido pela juventude parelhense. Drinks, música jovem, lanches diversos. Churrascaria Macedo, churrasco bovino e de galeto." loading="lazy" decoding="async"></a><figcaption>Anúncio do Bar do Dezinho</figcaption></figure></li>
           <li><figure><a href="assets/img/historia/fachada-antiga.webp"><img src="assets/img/historia/fachada-antiga.webp" width="1152" height="680" alt="Foto em preto e branco de uma fachada simples, com porta de enrolar e uma placa da Coca-Cola na parede" loading="lazy" decoding="async"></a><figcaption>A fachada antiga</figcaption></figure></li>
           <li><figure><a href="assets/img/historia/escritorio.webp"><img src="assets/img/historia/escritorio.webp" width="452" height="680" alt="Foto em preto e branco de um homem sentado diante de uma escrivaninha cheia de papéis" loading="lazy" decoding="async"></a><figcaption>No escritório</figcaption></figure></li>
-          <li><figure><a href="assets/img/historia/gordo-lanche.webp"><img src="assets/img/historia/gordo-lanche.webp" width="1202" height="652" alt="Fachada com o letreiro Gordo Lanche, Bar e Lanchonete, e mesas cheias na calçada" loading="lazy" decoding="async"></a><figcaption>Gordo Lanche, bar e lanchonete</figcaption></figure></li>
-          <li><figure><a href="assets/img/historia/salao.webp"><img src="assets/img/historia/salao.webp" width="1218" height="673" alt="Homem de camiseta laranja em pé no salão, entre mesas de ferro e com o cardápio na parede ao fundo" loading="lazy" decoding="async"></a><figcaption>O salão, com o cardápio na parede</figcaption></figure></li>
-          <li><figure><a href="assets/img/historia/turma-do-balcao.webp"><img src="assets/img/historia/turma-do-balcao.webp" width="1240" height="608" alt="Três mulheres e um homem abraçados e sorrindo na frente do balcão" loading="lazy" decoding="async"></a><figcaption>A turma do balcão</figcaption></figure></li>
-          <li><figure><a href="assets/img/historia/equipe-lanche-bem.webp"><img src="assets/img/historia/equipe-lanche-bem.webp" width="1138" height="680" alt="Sete pessoas lado a lado, seis delas com camisa amarela e avental laranja da Lanche Bem" loading="lazy" decoding="async"></a><figcaption>A equipe de avental da Lanche Bem</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/gordo-lanche.webp?v=2"><img src="assets/img/historia/gordo-lanche.webp?v=2" width="1400" height="812" alt="Fachada com o letreiro Gordo Lanche, Bar e Lanchonete, e mesas cheias na calçada" loading="lazy" decoding="async"></a><figcaption>Gordo Lanche, bar e lanchonete</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/salao.webp?v=2"><img src="assets/img/historia/salao.webp?v=2" width="1400" height="849" alt="Homem de camiseta laranja em pé no salão, entre mesas de ferro e com o cardápio na parede ao fundo" loading="lazy" decoding="async"></a><figcaption>O salão, com o cardápio na parede</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/turma-do-balcao.webp?v=2"><img src="assets/img/historia/turma-do-balcao.webp?v=2" width="1400" height="757" alt="Três mulheres e um homem abraçados e sorrindo na frente do balcão" loading="lazy" decoding="async"></a><figcaption>A turma do balcão</figcaption></figure></li>
+          <li><figure><a href="assets/img/historia/equipe-lanche-bem.webp?v=2"><img src="assets/img/historia/equipe-lanche-bem.webp?v=2" width="1400" height="938" alt="Sete pessoas lado a lado, seis delas com camisa amarela e avental laranja da Lanche Bem" loading="lazy" decoding="async"></a><figcaption>A equipe de avental da Lanche Bem</figcaption></figure></li>
           <li><figure><a href="assets/img/historia/mural.webp"><img src="assets/img/historia/mural.webp" width="959" height="716" alt="Parede preta pintada à mão com o mascote e a frase: Amigos tornam as risadas mais altas, as conversas mais gostosas e a vida mais feliz" loading="lazy" decoding="async"></a><figcaption>A Lanche Bem hoje</figcaption></figure></li>
         </ul>
       </div>
       <div class="largura fotos__botoes so-js">
-        <button class="botao" type="button" id="foto-antes">Anterior</button>
-        <button class="botao" type="button" id="foto-depois">Próxima</button>
+        <button class="botao-ic" type="button" id="foto-antes" aria-label="Foto anterior"><svg class="ic" aria-hidden="true"><use href="#ic-antes"/></svg></button>
+        <span class="fotos__conta" id="foto-conta"></span>
+        <button class="botao-ic" type="button" id="foto-depois" aria-label="Próxima foto"><svg class="ic" aria-hidden="true"><use href="#ic-depois"/></svg></button>
         <button class="botao" type="button" id="foto-passa">Passar sozinho</button>
       </div>
     </section>
@@ -636,9 +639,10 @@
     <div class="folha__pe"><button class="botao botao--largo" type="button" id="copiar">Copiar a lista</button></div>
   </dialog>
 
-  <dialog class="folha folha--cheia folha--foto" id="foto" aria-labelledby="titulo-foto">
-    <div class="folha__topo"><h2 id="titulo-foto"></h2><button class="botao-ic" type="button" data-fecha aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
-    <div class="folha__corpo" id="corpo-foto"></div>
+  <dialog class="folha folha--foto" id="foto" aria-label="Fotos da história">
+    <div class="visor__topo"><span id="visor-conta"></span><button class="visor__perto" type="button" id="visor-perto">Ampliar</button><button class="botao-ic" autofocus type="button" data-fecha aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#ic-fechar"/></svg></button></div>
+    <ul class="visor" id="visor"></ul>
+    <div class="visor__pe"><button class="botao-ic" type="button" id="visor-antes" aria-label="Foto anterior"><svg class="ic" aria-hidden="true"><use href="#ic-antes"/></svg></button><p id="visor-legenda" aria-live="polite"></p><button class="botao-ic" type="button" id="visor-depois" aria-label="Próxima foto"><svg class="ic" aria-hidden="true"><use href="#ic-depois"/></svg></button></div>
   </dialog>
 
   <dialog class="folha folha--cheia folha--jogo" id="jogo" aria-labelledby="titulo-jogo">

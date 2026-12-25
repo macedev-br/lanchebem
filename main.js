@@ -310,7 +310,7 @@
     }
     alvo.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-8 100 100)">' +
       '<path class="partida__a' + (temA ? '' : ' falta-metade') + '" d="M8 96a92 92 0 0 1 184 0z"/><path class="partida__b' + (temB ? '' : ' falta-metade') + '" d="M8 104a92 92 0 0 0 184 0z"/>' +
-      '<text x="100" y="69">' + (temA ? esc(nomeMetade(a)) : 'Escolha') + '</text><text x="100" y="149">' + (temB ? esc(nomeMetade(b)) : 'Escolha') + '</text></g></svg><p aria-live="polite">' + texto + '</p>';
+      '<text x="100" y="69"' + (temA ? '' : ' class="falta-texto"') + '>' + (temA ? esc(nomeMetade(a)) : 'Escolha') + '</text><text x="100" y="149"' + (temB ? '' : ' class="falta-texto"') + '>' + (temB ? esc(nomeMetade(b)) : 'Escolha') + '</text></g></svg><p aria-live="polite">' + texto + '</p>';
   }
   function trocaMetade(campo) {
     var id = opcoesMeio()[+campo.value];
@@ -803,7 +803,7 @@
       c.checked = { tema: ajustes.tema === 'escuro', contraste: !!ajustes.contraste, calmo: semMovimento, voz: !!ajustes.voz }[c.dataset.ajuste];
     });
     $$('input[name="letra"]').forEach(function (r) { r.checked = r.value === String(ajustes.letra || 0); });
-    $('meta[name="theme-color"]').content = ajustes.contraste ? '#FFFFFF' : '#FFF6E0';
+    $('meta[name="theme-color"]').content = ajustes.contraste ? '#FFFFFF' : ajustes.tema === 'escuro' ? '#15120E' : '#FFF6E0';
   }
   document.addEventListener('change', function (e) {
     var a = e.target.dataset.ajuste;
@@ -1083,18 +1083,73 @@
     $('#foto-depois').addEventListener('click', function () { para(); anda(1); });
     botao.addEventListener('click', function () { passando = !passando; mostra(); if (passando) anda(1); });
     ['pointerdown', 'wheel', 'keydown', 'focusin'].forEach(function (e) { trilho.addEventListener(e, para, { passive: true }); });
+    var conta = $('#foto-conta');
+    function numera() { conta.textContent = (atual() + 1) + ' de ' + cartoes.length; }
+    trilho.addEventListener('scroll', numera, { passive: true });
+    numera();
+
+    /* Visualizador: mesma ordem das fotos, uma por tela. */
+    var visor = $('#visor'), perto = $('#visor-perto'), telas = [], aberta = -1;
+    function cabe(li) {
+      var img = li.firstChild, w = +img.getAttribute('width'), h = +img.getAttribute('height');
+      var k = Math.min(visor.clientWidth / w, visor.clientHeight / h);
+      if (li.classList.contains('perto')) k = Math.max(k * 2, visor.clientHeight / h);
+      img.style.width = Math.round(w * k) + 'px';
+      img.style.height = Math.round(h * k) + 'px';
+    }
+    function amplia(li, sim, x, y) {
+      li.classList.toggle('perto', sim);
+      cabe(li);
+      if (sim) { li.scrollLeft = (li.scrollWidth - li.clientWidth) * x; li.scrollTop = (li.scrollHeight - li.clientHeight) * y; }
+      perto.textContent = sim ? 'Afastar' : 'Ampliar';
+    }
+    function marca(k) {
+      if (k === aberta || !telas[k]) return;
+      if (telas[aberta]) amplia(telas[aberta], false);
+      aberta = k;
+      $('#visor-conta').textContent = (k + 1) + ' de ' + telas.length;
+      $('#visor-legenda').textContent = $('figcaption', cartoes[k]).textContent;
+      $('#visor-antes').disabled = k === 0;
+      $('#visor-depois').disabled = k === telas.length - 1;
+    }
+    function passa(p) {
+      var k = Math.min(telas.length - 1, Math.max(0, aberta + p));
+      visor.scrollTo({ left: k * visor.clientWidth, behavior: calmo() ? 'auto' : 'smooth' });
+    }
+    function mede() { telas.forEach(cabe); visor.scrollLeft = aberta * visor.clientWidth; }
     trilho.addEventListener('click', function (e) {
       var a = e.target.closest('a');
       if (!a) return;
       e.preventDefault();
-      var img = $('img', a), nova = img.cloneNode();
-      nova.removeAttribute('loading');
-      $('#titulo-foto').textContent = $('figcaption', a.parentNode).textContent;
-      $('#corpo-foto').replaceChildren(nova);
+      if (!telas.length) cartoes.forEach(function (c) {
+        var li = document.createElement('li'), img = $('img', c).cloneNode();
+        img.removeAttribute('loading');
+        img.draggable = false;
+        li.appendChild(img);
+        visor.appendChild(li);
+        telas.push(li);
+      });
       abre('foto');
-      var corpo = $('#corpo-foto');
-      corpo.scrollLeft = (corpo.scrollWidth - corpo.clientWidth) / 2;
+      aberta = -1;
+      marca(cartoes.indexOf(a.closest('li')));
+      mede();
     });
+    visor.addEventListener('scroll', function () { if (aberta >= 0) marca(Math.round(visor.scrollLeft / visor.clientWidth)); }, { passive: true });
+    visor.addEventListener('click', function (e) {
+      if (e.target.tagName !== 'IMG') return;
+      var r = e.target.getBoundingClientRect(), li = e.target.parentNode;
+      amplia(li, !li.classList.contains('perto'), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    });
+    perto.addEventListener('click', function () { var li = telas[aberta]; amplia(li, !li.classList.contains('perto'), .5, .5); });
+    $('#visor-antes').addEventListener('click', function () { passa(-1); });
+    $('#visor-depois').addEventListener('click', function () { passa(1); });
+    $('#foto').addEventListener('keydown', function (e) {
+      var p = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (p) { e.preventDefault(); passa(p); }
+    });
+    window.addEventListener('resize', function () { if ($('#foto').open) mede(); });
+    aoFechar.foto = function () { var k = aberta; aberta = -1; if (telas[k]) { amplia(telas[k], false); vai(k); } };
+
     if ('IntersectionObserver' in window) new IntersectionObserver(function (v) { naTela = v[0].isIntersecting; }, { threshold: .5 }).observe(trilho);
     setInterval(function () { if (passando && naTela && !document.hidden && !pilha.length && !calmo()) anda(1); }, 4000);
     mostra();
