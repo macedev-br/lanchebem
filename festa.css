@@ -1,7 +1,7 @@
 /* Datas festivas. Só vale quando <html> tem data-festa, que o index.html liga pela data. Alto contraste fica de fora. */
 
 /* ---------- Natal, 25 a 27 de dezembro ---------- */
-[data-festa="natal"] .topo__marca img { height: 3.32rem; }
+[data-festa] .topo__marca img { height: 3.32rem; }
 [data-festa="natal"]:not([data-contraste]) { --bloco: #9B1B1B; --bloco-tinta: #FFD25C; --bloco-texto: #FFF6E0; }
 [data-festa="natal"][data-tema="escuro"]:not([data-contraste]) { --bloco: #481515; --brasa-fio: #7D3024; }
 
@@ -25,7 +25,7 @@
 .neve { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .espera { position: relative; }
 .hero__frase { position: relative; z-index: 3; }
-.espera .neve { z-index: 0; }
+.espera :is(.neve, .fogos) { z-index: 0; }
 .espera > .largura { position: relative; z-index: 1; }
 
 /* Neve acumulada na borda de cima */
@@ -45,5 +45,46 @@ content: ""; position: absolute; left: .7rem; right: .7rem; top: -.35rem; height
 [data-festa="natal"]:not([data-contraste]) .espera :focus-visible { outline-color: #FFC42E; }
 [data-festa="natal"]:not([data-contraste])[data-tema="escuro"] .espera { background: radial-gradient(70% 46% at 50% 88%, #275237, #14261B 78%); }
 
-[data-contraste="alto"] :is(.neve, .pisca) { display: none; }
-@media print { .neve, .pisca { display: none; } }
+/* ---------- Ano Novo, 28 de dezembro a 3 de janeiro ----------
+   Noite de réveillon: o começo e o joguinho escurecem, com fogos, dourado e as bandeirinhas. O cardápio não muda de cor. */
+[data-festa="anonovo"]:not([data-contraste]) { --hero: #14100B; --hero-tinta: #FFF6E0; }
+[data-festa="anonovo"]:not([data-contraste]) .hero { background: radial-gradient(80% 55% at 50% 40%, #5A3D10, #2B1F0E 50%, #14100B 80%); }
+[data-festa="anonovo"]:not([data-contraste]) .hero__dentro { position: relative; z-index: 1; }
+[data-festa="anonovo"]:not([data-contraste]) .hero__queijo path { fill: #FFC42E; }
+[data-festa="anonovo"]:not([data-contraste]) .hero__horario span { color: #FFC42E; }
+[data-festa="anonovo"]:not([data-contraste]) :is(.hero, .espera) .botao--forte { background: #FFC42E; color: #0B0B0B; border-color: #FFC42E; }
+[data-festa="anonovo"]:not([data-contraste]) :is(.hero, .espera) :focus-visible { outline-color: #FFF6E0; }
+[data-festa="anonovo"]:not([data-contraste]) .espera { background: radial-gradient(70% 60% at 50% 90%, #5A3D10, #14100B 80%); color: #FFF6E0; }
+[data-festa="anonovo"]:not([data-contraste]) :is(.promo, .meio) { box-shadow: inset 0 0 0 2px #E0A92A; }
+
+[data-festa="anonovo"] .caixa__dentro { color: #A81818; font-variant-numeric: tabular-nums; }
+[data-festa="anonovo"] .caixa__dentro b { display: block; font: inherit; font-size: 1.32em; line-height: 1.08; color: #0B0B0B; }
+[data-festa="anonovo"] .caixa__dentro b.relogio { font-size: 1.12em; }
+[data-fase="2027"] .caixa__dentro { font-size: calc(var(--s) * .31); }
+[data-fase="2027"] .caixa__dentro b { font-size: 1.12em; }
+
+/* No celular em pé, a caixa desce e encolhe um pouco para as bandeirinhas ficarem inteiras. */
+@media (max-width: 59.99rem) and (min-height: 32.01rem), (max-width: 59.99rem) and (orientation: portrait) {
+  [data-festa="anonovo"]:not([data-contraste]) { --varal: calc(min(2.75rem, 6.85vw) * 1.22 + min(1.6rem, 3vw) + .3rem); }
+  [data-festa="anonovo"]:not([data-contraste]) .hero__dentro { padding-top: calc(var(--varal) + .5rem); }
+  [data-festa="anonovo"]:not([data-contraste]) .cena { --s: clamp(8.5rem, min(70vw, (100svh - 17rem - var(--varal)) / 1.8), 25rem); }
+  [data-festa="anonovo"][data-letra]:not([data-contraste]) .cena { --s: clamp(8rem, min(66vw, (100svh - 18rem - var(--varal)) / 1.8), 25rem); }
+  [data-festa="anonovo"][data-mesa]:not([data-contraste]) .cena { --s: clamp(8rem, min(68vw, (100svh - 20.5rem - var(--varal)) / 1.8), 25rem); }
+  [data-festa="anonovo"][data-mesa][data-letra="2"]:not([data-contraste]) .cena { --s: clamp(7rem, min(58vw, (100svh - 26rem - var(--varal)) / 1.8), 25rem); }
+}
+
+@media (min-width: 40rem) and (max-width: 59.99rem) and (orientation: portrait) {
+  [data-festa="anonovo"]:not([data-contraste]) .cena { --s: min(22rem, (100svh - 17rem - var(--varal)) / 1.8); }
+}
+
+.fogos { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+[data-festa="anonovo"] .pisca path { stroke: #4A3310; }
+[data-festa="anonovo"] .pisca rect { fill: #4A3310; }
+[data-festa="anonovo"][data-tema="escuro"] .pisca path { stroke: #8A7C62; }
+[data-festa="anonovo"][data-tema="escuro"] .pisca rect { fill: #8A7C62; }
+.bandeiras { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; pointer-events: none; }
+.bandeiras path { stroke-linejoin: round; }
+.bandeiras text { font-family: var(--titulo); text-anchor: middle; }
+
+[data-contraste="alto"] :is(.neve, .pisca, .fogos, .bandeiras) { display: none; }
+@media print { .neve, .pisca, .fogos, .bandeiras { display: none; } }
